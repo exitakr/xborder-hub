@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useActionState, useState } from "react";
 import type { getDict } from "@oma/core";
-import { deleteUser } from "./user-actions";
+import { deleteUser, type DeleteUserState } from "./user-actions";
 
 /**
  * Delete a member and everything of theirs.
@@ -30,6 +30,7 @@ export function DeleteUserButton({
 }) {
   const [open, setOpen] = useState(false);
   const [typed, setTyped] = useState("");
+  const [state, action, pending] = useActionState<DeleteUserState, FormData>(deleteUser, {});
 
   // No address means no way to confirm which account this is, so no delete.
   // That case only arises for a row whose auth user has already gone.
@@ -48,7 +49,7 @@ export function DeleteUserButton({
   }
 
   return (
-    <form action={deleteUser} className="space-y-1.5">
+    <form action={action} className="space-y-1.5">
       <input type="hidden" name="userId" value={userId} />
       <p className="text-xs text-loss">{t.adDeleteUserWarn}</p>
       <input
@@ -66,16 +67,29 @@ export function DeleteUserButton({
         aria-label={t.adDeleteUserReason}
         className="field w-full text-xs"
       />
+      {/* The reason it did not work, where the operator is looking.
+          
+          Silence on a destructive button is the worst possible feedback: a
+          click that could not work looks exactly like one that did, because
+          either way the row just sits there. The likeliest cause by far is
+          migration 0029 not being applied yet, and that is fixable in a
+          minute by someone who is told. */}
+      {state.error && (
+        <p role="alert" className="break-words text-xs text-loss">
+          {state.error}
+        </p>
+      )}
+
       <div className="flex gap-1.5">
         <button
           type="submit"
           // Enabled only on an exact match. The server checks nothing about
           // this string — it is here to stop a misaimed click, not an attacker,
           // and an attacker who can post to this action is already an admin.
-          disabled={typed.trim().toLowerCase() !== email.toLowerCase()}
+          disabled={pending || typed.trim().toLowerCase() !== email.toLowerCase()}
           className="rounded bg-loss px-2 py-1 text-xs text-canvas disabled:opacity-40"
         >
-          {t.adDeleteUser}
+          {pending ? t.loading : t.adDeleteUser}
         </button>
         <button
           type="button"

@@ -198,6 +198,17 @@ comment on table public.admin_audit is
  * subject's address is the thing being erased, and copying it into a log that
  * survives the deletion would defeat the deletion.
  *
+ * WHAT THIS FUNCTION CANNOT DO
+ *
+ * Remove the holding photos. Postgres refuses a direct DELETE on
+ * `storage.objects` (storage.protect_delete), on purpose: deleting the row
+ * while the file stays behind is how a bucket fills with objects nothing
+ * references. They have to go through the Storage API, so the application
+ * clears them BEFORE calling this — see apps/web/app/admin/user-actions.ts.
+ * Deleting a user with SQL alone therefore leaves their photos in the private
+ * bucket as unreferenced files: a storage cost, not an exposure, and clearable
+ * afterwards from the Storage browser.
+ *
  * REFUSALS
  *
  * Self-deletion is refused. An admin who deletes their own account removes the

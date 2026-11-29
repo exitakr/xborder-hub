@@ -5,52 +5,76 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
+export interface DeleteUserState {
+  /** Shown verbatim to the operator. Empty on success. */
+  error?: string;
+  deleted?: boolean;
+}
+
 /**
  * Delete a member and everything of theirs.
  *
- * Authorisation is `admin_delete_user`'s, not this route's. It re-checks
+ * Authorisation is `admin_delete_user`'s, not this action's. It re-checks
  * `is_admin()` in the database, refuses self-deletion and refuses to delete
  * another admin — which matters because a Server Action is reachable by anyone
  * who can post to it, without ever rendering the page that offers it.
  *
- * The holding photos are removed first, from object storage, which the
- * database delete cannot reach. Order is deliberate: a failed photo cleanup
- * leaves orphaned files behind and the account still deletable, whereas
- * deleting the rows first would lose the only record of which files to remove.
+ * WHY THE ERROR COMES BACK TO THE SCREEN
+ *
+ * The first version logged failures to the server console and returned
+ * nothing, so a click that could not work looked identical to one that did:
+ * the row simply stayed. The operator of this dashboard is one person who is
+ * not reading Vercel logs, and the overwhelmingly likely failure — migration
+ * 0029 not applied yet, so the function does not exist — is one they can fix
+ * in a minute if told. A silent failure on a destructive button is worse than
+ * a blunt message.
  */
-export async function deleteUser(formData: FormData) {
+export async function deleteUser(
+  _prev: DeleteUserState,
+  formData: FormData,
+): Promise<DeleteUserState> {
   const id = z.string().uuid().safeParse(formData.get("userId"));
-  if (!id.success) return;
+  if (!id.success) return { error: "Bad user id." };
 
   const reasonRaw = formData.get("reason");
   const reason = typeof reasonRaw === "string" ? reasonRaw.trim().slice(0, 500) : "";
 
   const supabase = await createClient();
 
-  // A courtesy check that produces a clean no-op for a non-admin. The real
-  // gate is inside the function below.
-  const { data: isAdmin } = await supabase.rpc("is_admin");
-  if (!isAdmin) return;
+  const { data: isAdmin, error: adminErr } = await supabase.rpc("is_admin");
+  if (adminErr) return { error: `is_admin() failed: ${adminErr.message}` };
+  if (!isAdmin) return { error: "Not an administrator." };
 
   /*
-   * Photos live under `{user_id}/…` in a private bucket, which is why the
-   * prefix is enough to find them all. The service-role client is needed here
-   * and only here: storage policies scope deletion to the owner of the path,
-   * and the owner is the person being deleted.
+   * Photos first, through the Storage API.
+   *
+   * Not through SQL: Postgres refuses a direct DELETE on `storage.objects`
+   * (storage.protect_delete), precisely so that rows cannot be removed while
+   * the underlying files stay behind. The API deletes both, which is why this
+   * step lives here and cannot be done in a migration.
+   *
+   * Failure is logged and not fatal: an orphaned image in a private bucket is
+   * a storage cost, whereas an erasure request that could not be honoured
+   * because of one is a compliance problem.
    */
+  let photoNote = "";
   try {
     const admin = createAdminClient();
-    const { data: files } = await admin.storage.from("holding-photos").list(id.data);
-    if (files && files.length > 0) {
-      await admin.storage
+    const { data: files, error: listErr } = await admin.storage
+      .from("holding-photos")
+      .list(id.data);
+
+    if (listErr) {
+      photoNote = ` (photos not cleared: ${listErr.message})`;
+    } else if (files && files.length > 0) {
+      const { error: rmErr } = await admin.storage
         .from("holding-photos")
         .remove(files.map((f) => `${id.data}/${f.name}`));
+      if (rmErr) photoNote = ` (photos not cleared: ${rmErr.message})`;
     }
   } catch (err) {
-    // Logged, not fatal. An orphaned image in a private bucket is a storage
-    // cost; a user whose erasure request could not be honoured because of one
-    // is a compliance problem.
-    console.error("[admin] could not clear photos before deletion:", err);
+    // Most likely SUPABASE_SERVICE_ROLE_KEY is not set on this deployment.
+    photoNote = ` (photos not cleared: ${err instanceof Error ? err.message : "storage unavailable"})`;
   }
 
   const { error } = await supabase.rpc("admin_delete_user", {
@@ -59,12 +83,28 @@ export async function deleteUser(formData: FormData) {
   });
 
   if (error) {
-    // Never the user's own data, and never the subject's email: this log line
-    // outlives the account it refers to.
+    // Never the subject's email — this text is shown and may be screenshotted,
+    // and that address is the thing being erased.
     console.error("[admin] delete_user failed:", error.message);
+
+    // The one failure worth naming, because the remedy is a single step.
+    if (/does not exist|schema cache/i.test(error.message)) {
+      return {
+        error:
+          "admin_delete_user() not found — migration 0029 has not been applied to this database yet.",
+      };
+    }
+    if (/cannot_delete_self/.test(error.message)) {
+      return { error: "You cannot delete your own account from here." };
+    }
+    if (/cannot_delete_admin/.test(error.message)) {
+      return { error: "That account is an administrator." };
+    }
+    return { error: error.message };
   }
 
   revalidatePath("/admin");
+  return { deleted: true, error: photoNote ? `Deleted${photoNote}` : undefined };
 }
 
 /**
