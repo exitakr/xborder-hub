@@ -9,6 +9,7 @@ import { EmailHealth, type EmailHealthRow } from "./EmailHealth";
 import { PendingItems, type PendingItem } from "./PendingItems";
 import { PriceAudit, type PriceAuditRow } from "./PriceAudit";
 import { DuplicateItems, type DuplicateGroup } from "./DuplicateItems";
+import { DeleteUserButton } from "./DeleteUserButton";
 
 export const metadata: Metadata = { title: "Admin" };
 
@@ -97,7 +98,7 @@ export default async function AdminPage() {
   }
 
   const supabase = await createClient();
-  const [kpiRes, memberRes, messageRes, planRes, emailRes, topRes, pendingRes, auditRes, levelRes, dupRes, revRes, histRes] =
+  const [kpiRes, memberRes, messageRes, planRes, emailRes, topRes, pendingRes, auditRes, levelRes, dupRes, revRes, histRes, auditLogRes] =
     await Promise.all([
     supabase.rpc("admin_kpis"),
     supabase.rpc("admin_user_portfolios", { p_limit: 500 }),
@@ -111,6 +112,7 @@ export default async function AdminPage() {
     supabase.rpc("admin_duplicate_items"),
     supabase.rpc("admin_revenue_summary", { p_months: 12 }),
     supabase.rpc("admin_metrics_history", { p_days: 90 }),
+    supabase.rpc("admin_audit_log", { p_limit: 50 }),
   ]);
 
   const k = (Array.isArray(kpiRes.data) ? kpiRes.data[0] : null) as Kpis | null;
@@ -144,6 +146,15 @@ export default async function AdminPage() {
     fees: number;
     net: number;
     currency: string;
+  }>;
+  // Migration 0029. Absent on a database that has not run it yet.
+  const auditLog = (auditLogRes.data ?? []) as Array<{
+    id: string;
+    actor_email: string | null;
+    action: string;
+    subject: string | null;
+    detail: string | null;
+    created_at: string;
   }>;
   const history = (histRes.data ?? []) as Array<{
     day: string;
@@ -583,7 +594,8 @@ export default async function AdminPage() {
                     <th className="pb-2 pr-3 font-medium">{t.adCategories}</th>
                     <th className="pb-2 pr-3 font-medium">{t.adPlanCol}</th>
                     <th className="pb-2 pr-3 font-medium">{t.adMemberJoined}</th>
-                    <th className="pb-2 font-medium">{t.adMemberLastSeen}</th>
+                    <th className="pb-2 pr-3 font-medium">{t.adMemberLastSeen}</th>
+                    <th className="pb-2 font-medium"></th>
                   </tr>
                 </thead>
                 <tbody>
@@ -621,12 +633,30 @@ export default async function AdminPage() {
                           profile.locale === "ja" ? "ja-JP" : "en-SG",
                         )}
                       </td>
-                      <td className="tnum py-2 text-muted">
+                      <td className="tnum py-2 pr-3 text-muted">
                         {m.last_activity
                           ? new Date(m.last_activity).toLocaleDateString(
                               profile.locale === "ja" ? "ja-JP" : "en-SG",
                             )
                           : "—"}
+                      </td>
+                      {/* Deletion lives on the row rather than behind a
+                          separate screen, because an erasure request names a
+                          person and this is the only list that shows who they
+                          are. The confirmation is in the component. */}
+                      <td className="py-2 align-top">
+                        {/* Hidden for the operator's own row. There is exactly
+                            one admin (0017, re-asserted in 0029), so that is
+                            also the only row admin_delete_user would refuse —
+                            and refusing in the UI as well means the button is
+                            never offered where it cannot work. */}
+                        {m.user_id !== profile.userId && (
+                          <DeleteUserButton
+                            t={t}
+                            userId={m.user_id}
+                            email={m.email ?? null}
+                          />
+                        )}
                       </td>
                     </tr>
                   ))}
@@ -634,6 +664,49 @@ export default async function AdminPage() {
               </table>
             </div>
           </section>
+
+          {/* Last, because it is a record rather than a task. It belongs on
+              the page all the same: an action nobody can review is an action
+              nobody can be held to. */}
+          {!auditLogRes.error && (
+            <section className="card p-5">
+              <h2 className="text-sm font-semibold">{t.adAuditTitle2}</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted">{t.adAuditLead2}</p>
+
+              {auditLog.length === 0 ? (
+                <p className="mt-3 text-sm text-muted">{t.adAuditNone}</p>
+              ) : (
+                <div className="mt-4 overflow-x-auto">
+                  <table className="w-full min-w-[40rem] text-left text-sm">
+                    <thead className="text-xs text-muted">
+                      <tr className="border-b border-line">
+                        <th className="pb-2 pr-3 font-medium">{t.adAuditWhen}</th>
+                        <th className="pb-2 pr-3 font-medium">{t.adAuditAction}</th>
+                        <th className="pb-2 pr-3 font-medium">{t.adAuditActor}</th>
+                        <th className="pb-2 font-medium">{t.adAuditDetail}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {auditLog.map((a) => (
+                        <tr key={a.id} className="border-b border-line/60">
+                          <td className="tnum py-2 pr-3 text-xs text-muted">
+                            {new Date(a.created_at).toLocaleString(
+                              profile.locale === "ja" ? "ja-JP" : "en-SG",
+                            )}
+                          </td>
+                          <td className="py-2 pr-3">{a.action}</td>
+                          <td className="py-2 pr-3 text-xs text-muted">
+                            {a.actor_email ?? "—"}
+                          </td>
+                          <td className="py-2 text-xs text-muted">{a.detail ?? "—"}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
 
         </>
       )}
