@@ -8,6 +8,8 @@
 - [ ] **`supabase/migrations/0017_security_hardening.sql` を SQL Editor で実行(最優先・公開中なら今すぐ)**
   - 一般会員が自分を管理者に昇格できる穴などを塞ぐ。アプリのデプロイを待たずに先に流してよい
   - 最後に表示される管理者一覧に、自分以外がいないことを確認する
+- [ ] **`supabase/migrations/0018_company_anonymization.sql` を SQL Editor で実行**
+  - 会社名を DB 側で匿名化し、他会員のプロフィールが開けない不具合を直す
 - [ ] **`EMAIL_SETUP.md` の手順でメール配信を復旧する**
 
 - [ ] `supabase/migrations/0001_init.sql` を SQL Editor で実行(済みなら ✅)
