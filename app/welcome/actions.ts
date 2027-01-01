@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { onboardingSchema, parseInput } from "@/lib/validation/schemas";
 import {
   DEFAULT_VISIBILITY_SETTINGS,
   type VisibilitySettings,
@@ -37,7 +38,7 @@ async function setOnboardedCookie() {
   });
 }
 
-export async function completeOnboarding(input: {
+export async function completeOnboarding(raw: {
   displayName: string;
   fromCountry?: string;
   fromCity?: string;
@@ -48,6 +49,9 @@ export async function completeOnboarding(input: {
   allowCoffeeChat: boolean;
   career?: CareerStep[];
 }): Promise<OnboardingResult> {
+  const parsed = parseInput(onboardingSchema, raw);
+  if (!parsed.ok) return parsed;
+  const input = parsed.data;
   const displayName = input.displayName
     .replace(/(さん|くん|さま|様)\s*$/, "")
     .trim();

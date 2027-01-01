@@ -2,6 +2,7 @@ import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { needsOnboarding } from "@/lib/profile/onboarding";
+import { safeNext } from "@/lib/security/safeNext";
 
 /**
  * Auth callback for magic links, OAuth providers, and email confirmation.
@@ -17,11 +18,7 @@ export async function GET(request: Request) {
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  // Open-redirect guard: only allow same-origin paths. `//evil.com` would
-  // otherwise be treated as a protocol-relative URL by the browser.
-  const rawNext = searchParams.get("next") ?? "/mypage";
-  const next =
-    rawNext.startsWith("/") && !rawNext.startsWith("//") ? rawNext : "/mypage";
+  const next = safeNext(searchParams.get("next"));
 
   // Build redirects from a trusted origin: prefer the configured site URL,
   // then the proxy's forwarded host (Vercel), then the request origin.
@@ -37,9 +34,11 @@ export async function GET(request: Request) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     ok = !error;
+    if (error) console.error("[auth] callback", error.code, error.message);
   } else if (tokenHash && type) {
     const { error } = await supabase.auth.verifyOtp({ type, token_hash: tokenHash });
     ok = !error;
+    if (error) console.error("[auth] callback", error.code, error.message);
   }
 
   // Tokens are single-use: a second click (or an email scanner pre-fetching

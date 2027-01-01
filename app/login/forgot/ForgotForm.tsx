@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { LogoMark } from "@/components/site/LogoMark";
+import { Turnstile } from "@/components/auth/Turnstile";
 import { requestPasswordReset, type ActionState } from "../actions";
 
 const initial: ActionState = {};
@@ -12,6 +13,10 @@ export function ForgotForm({ initialError }: { initialError?: string } = {}) {
     requestPasswordReset,
     initial,
   );
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    setAttempt((n) => n + 1);
+  }, [state]);
   const error = state.error ?? initialError;
 
   return (
@@ -74,6 +79,8 @@ export function ForgotForm({ initialError }: { initialError?: string } = {}) {
               placeholder="you@example.com"
             />
           </div>
+
+          <Turnstile key={attempt} />
 
           <button
             type="submit"

@@ -128,7 +128,10 @@ export function SalarySeoPage({
     <main className="container-app py-6 lg:py-8 relative z-10 pb-24 lg:pb-10">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{
+          // "<" を潰さないと "</script>" を含む値でタグを閉じられる
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
       />
       <div className="max-w-3xl mx-auto space-y-6">
         {/* Breadcrumb */}

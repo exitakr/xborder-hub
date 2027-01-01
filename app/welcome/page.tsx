@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { safeNext } from "@/lib/security/safeNext";
 import { requireUser } from "@/lib/auth/guard";
 import { needsOnboarding } from "@/lib/profile/onboarding";
 import { WelcomeClient } from "./WelcomeClient";
@@ -22,7 +23,7 @@ export default async function WelcomePage({ searchParams }: Props) {
   // Already onboarded (or migration missing) — one-directional bounce,
   // never loops because nothing redirects back here.
   if (!(await needsOnboarding())) {
-    redirect(next && next.startsWith("/") ? next : "/mypage");
+    redirect(safeNext(next));
   }
 
   return <WelcomeClient next={next} />;

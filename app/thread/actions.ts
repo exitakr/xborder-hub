@@ -2,6 +2,14 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { dbGuardMessage } from "@/lib/security/rateLimit";
+import {
+  addCommentSchema,
+  parseInput,
+  reactionSchema,
+  threadIdSchema,
+  updateThreadSchema,
+} from "@/lib/validation/schemas";
 
 const SCHEMA_MISSING = /relation .* does not exist/i;
 
@@ -17,16 +25,9 @@ export async function updateThreadAction(input: {
   title: string;
   body: string;
 }): Promise<ActionResult> {
-  const title = input.title.trim();
-  const body = input.body.trim();
-  if (title.length < 5)
-    return { ok: false, error: "タイトルは 5 文字以上で入力してください。" };
-  if (title.length > 200)
-    return { ok: false, error: "タイトルは 200 文字以内で入力してください。" };
-  if (body.length < 10)
-    return { ok: false, error: "本文は 10 文字以上で入力してください。" };
-  if (body.length > 10000)
-    return { ok: false, error: "本文は 10000 文字以内で入力してください。" };
+  const parsed = parseInput(updateThreadSchema, input);
+  if (!parsed.ok) return parsed;
+  const { threadId, title, body } = parsed.data;
 
   try {
     const supabase = await createClient();
@@ -38,7 +39,7 @@ export async function updateThreadAction(input: {
     const { data, error } = await supabase
       .from("threads")
       .update({ title, body })
-      .eq("id", input.threadId)
+      .eq("id", threadId)
       .eq("author_id", user.id)
       .select("id")
       .maybeSingle();
@@ -66,6 +67,10 @@ export async function updateThreadAction(input: {
 export async function deleteThreadAction(input: {
   threadId: string;
 }): Promise<ActionResult> {
+  const parsed = parseInput(threadIdSchema, input);
+  if (!parsed.ok) return parsed;
+  const { threadId } = parsed.data;
+
   try {
     const supabase = await createClient();
     const {
@@ -76,7 +81,7 @@ export async function deleteThreadAction(input: {
     const { data, error } = await supabase
       .from("threads")
       .delete()
-      .eq("id", input.threadId)
+      .eq("id", threadId)
       .eq("author_id", user.id)
       .select("id")
       .maybeSingle();
@@ -105,10 +110,9 @@ export async function addCommentAction(input: {
   body: string;
   parentId?: string | null;
 }): Promise<ActionResult> {
-  const body = input.body.trim();
-  if (!body) return { ok: false, error: "コメントを入力してください。" };
-  if (body.length > 4000)
-    return { ok: false, error: "4000 文字以内で入力してください。" };
+  const parsed = parseInput(addCommentSchema, input);
+  if (!parsed.ok) return parsed;
+  const { threadId, parentId, body } = parsed.data;
 
   try {
     const supabase = await createClient();
@@ -120,9 +124,9 @@ export async function addCommentAction(input: {
     const { data, error } = await supabase
       .from("comments")
       .insert({
-        thread_id: input.threadId,
+        thread_id: threadId,
         author_id: user.id,
-        parent_id: input.parentId ?? null,
+        parent_id: parentId ?? null,
         body,
       })
       .select("id")
@@ -137,7 +141,10 @@ export async function addCommentAction(input: {
         };
       }
       console.error("[thread] addCommentAction", error);
-      return { ok: false, error: "コメントの保存に失敗しました。" };
+      return {
+        ok: false,
+        error: dbGuardMessage(error) ?? "コメントの保存に失敗しました。",
+      };
     }
 
     revalidatePath(`/thread`);
@@ -158,6 +165,10 @@ export async function toggleReactionAction(input: {
   targetId: string;
   kind: "up" | "down";
 }): Promise<ActionResult> {
+  const parsed = parseInput(reactionSchema, input);
+  if (!parsed.ok) return parsed;
+  const { targetType, targetId, kind } = parsed.data;
+
   try {
     const supabase = await createClient();
     const {
@@ -169,8 +180,8 @@ export async function toggleReactionAction(input: {
       .from("reactions")
       .select("id, kind")
       .eq("user_id", user.id)
-      .eq("target_type", input.targetType)
-      .eq("target_id", input.targetId)
+      .eq("target_type", targetType)
+      .eq("target_id", targetId)
       .maybeSingle();
 
     if (selErr) {
@@ -184,12 +195,13 @@ export async function toggleReactionAction(input: {
       return { ok: false, error: "リアクションに失敗しました。" };
     }
 
-    if (existing && existing.kind === input.kind) {
+    if (existing && existing.kind === kind) {
       // Same kind → remove (un-vote)
       const { error } = await supabase
         .from("reactions")
         .delete()
-        .eq("id", existing.id);
+        .eq("id", existing.id)
+        .eq("user_id", user.id);
       if (error) {
         console.error("[thread] toggleReaction delete", error);
         return { ok: false, error: "リアクションに失敗しました。" };
@@ -198,8 +210,9 @@ export async function toggleReactionAction(input: {
       // Other kind → flip
       const { error } = await supabase
         .from("reactions")
-        .update({ kind: input.kind })
-        .eq("id", existing.id);
+        .update({ kind })
+        .eq("id", existing.id)
+        .eq("user_id", user.id);
       if (error) {
         console.error("[thread] toggleReaction update", error);
         return { ok: false, error: "リアクションに失敗しました。" };
@@ -207,13 +220,16 @@ export async function toggleReactionAction(input: {
     } else {
       const { error } = await supabase.from("reactions").insert({
         user_id: user.id,
-        target_type: input.targetType,
-        target_id: input.targetId,
-        kind: input.kind,
+        target_type: targetType,
+        target_id: targetId,
+        kind,
       });
       if (error) {
         console.error("[thread] toggleReaction insert", error);
-        return { ok: false, error: "リアクションに失敗しました。" };
+        return {
+          ok: false,
+          error: dbGuardMessage(error) ?? "リアクションに失敗しました。",
+        };
       }
     }
 

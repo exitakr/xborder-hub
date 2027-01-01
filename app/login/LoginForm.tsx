@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import Link from "next/link";
 import { LogoMark } from "@/components/site/LogoMark";
+import { Turnstile } from "@/components/auth/Turnstile";
 import {
+  resendConfirmation,
   signInWithPassword,
   signUpWithPassword,
   type ActionState,
@@ -30,6 +32,16 @@ export function LoginForm({
     signUpWithPassword,
     initial,
   );
+
+  const [resendState, resendAction, resendPending] = useActionState(
+    resendConfirmation,
+    initial,
+  );
+  // トークンは使い切りなので、応答が返るたびにウィジェットを作り直す
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    setAttempt((n) => n + 1);
+  }, [signInState, signUpState, resendState]);
 
   const state = mode === "signin" ? signInState : signUpState;
   const pending = mode === "signin" ? signInPending : signUpPending;
@@ -111,6 +123,28 @@ export function LoginForm({
           </div>
         )}
 
+        {state.resendTo && (
+          <form
+            action={resendAction}
+            className="mb-5 border-l-2 border-ink/20 pl-3 text-[12px] text-ink-soft leading-relaxed"
+          >
+            <input type="hidden" name="email" value={state.resendTo} />
+            <p>
+              {resendState.message ??
+                resendState.error ??
+                "確認メールが見つからない場合は再送できます。"}
+            </p>
+            <Turnstile key={`resend-${attempt}`} />
+            <button
+              type="submit"
+              disabled={resendPending}
+              className="mt-1 py-2 font-bold text-blue underline underline-offset-2 disabled:opacity-60"
+            >
+              {resendPending ? "送信中…" : "確認メールを再送する"}
+            </button>
+          </form>
+        )}
+
         <form action={action} className="space-y-4">
           <input type="hidden" name="next" value={next} />
 
@@ -152,6 +186,8 @@ export function LoginForm({
               placeholder="••••••••"
             />
           </div>
+
+          <Turnstile key={`${mode}-${attempt}`} />
 
           <button
             type="submit"

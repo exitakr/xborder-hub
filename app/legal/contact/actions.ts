@@ -1,8 +1,12 @@
 "use server";
 
+import { randomUUID } from "node:crypto";
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { notifyContactSubmission } from "@/lib/email/notifyContact";
+import { allow, clientIp, RATE_LIMITED } from "@/lib/security/rateLimit";
+import { contactSchema, parseInput } from "@/lib/validation/schemas";
 
 export type ContactCategory =
   | "general"
@@ -11,20 +15,10 @@ export type ContactCategory =
   | "business"
   | "bug";
 
-const VALID_CATEGORIES = new Set<ContactCategory>([
-  "general",
-  "account",
-  "report",
-  "business",
-  "bug",
-]);
-
 export type ContactState =
   | { ok?: undefined; error?: undefined }
   | { ok: true }
   | { ok?: undefined; error: string };
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /**
  * Accept a contact-form submission. Persists into contact_submissions
@@ -39,24 +33,21 @@ export async function submitContact(
   _prev: ContactState,
   formData: FormData,
 ): Promise<ContactState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const name = String(formData.get("name") ?? "").trim();
-  const subject = String(formData.get("subject") ?? "").trim();
-  const body = String(formData.get("body") ?? "").trim();
-  const categoryRaw = String(formData.get("category") ?? "general");
   // Honeypot — humans don't fill hidden fields.
-  const honeypot = String(formData.get("website") ?? "");
+  if (formData.get("website")) return { ok: true }; // accept and discard
 
-  if (honeypot) return { ok: true }; // silently accept and discard
-  if (!EMAIL_RE.test(email))
-    return { error: "メールアドレスの形式が正しくありません。" };
-  if (subject.length < 1 || subject.length > 200)
-    return { error: "件名は 1〜200 文字で入力してください。" };
-  if (body.length < 10 || body.length > 4000)
-    return { error: "本文は 10〜4000 文字で入力してください。" };
-  const category = VALID_CATEGORIES.has(categoryRaw as ContactCategory)
-    ? (categoryRaw as ContactCategory)
-    : "general";
+  const parsed = parseInput(contactSchema, {
+    email: formData.get("email"),
+    name: formData.get("name"),
+    category: formData.get("category") ?? "general",
+    subject: formData.get("subject"),
+    body: formData.get("body"),
+  });
+  if (!parsed.ok) return { error: parsed.error };
+  const { email, name, category, subject, body } = parsed.data;
+
+  const ip = await clientIp();
+  if (!(await allow("contact_ip", ip))) return { error: RATE_LIMITED };
 
   try {
     const supabase = await createClient();
@@ -65,18 +56,19 @@ export async function submitContact(
     } = await supabase.auth.getUser();
 
     const h = await headers();
-    const ipHeader =
-      h.get("x-forwarded-for")?.split(",")[0]?.trim() ?? null;
-    const userAgent = h.get("user-agent") ?? null;
+    const userAgent = h.get("user-agent")?.slice(0, 500) ?? null;
 
+    // 匿名送信者には SELECT 権限が無く id を読み戻せないため、先に採番する
+    const id = randomUUID();
     const { error } = await supabase.from("contact_submissions").insert({
+      id,
       user_id: user?.id ?? null,
       email,
-      name: name || null,
+      name,
       category,
       subject,
       body,
-      ip: ipHeader,
+      ip: ip === "unknown" ? null : ip,
       user_agent: userAgent,
     });
 
@@ -91,7 +83,11 @@ export async function submitContact(
       return { error: "送信に失敗しました。時間をおいてお試しください。" };
     }
 
-    await notifyContactSubmission({ category, subject, body, email, name: name || null });
+    // after() は応答後も関数を生かしたまま処理を完走させる(Vercel の waitUntil)。
+    // 単なる `void promise` だと途中で凍結され、送信されないことがある。
+    after(() =>
+      notifyContactSubmission({ id, category, subject, body, email, name }),
+    );
     return { ok: true };
   } catch (err) {
     console.error("[contact] submitContact (catch)", err);

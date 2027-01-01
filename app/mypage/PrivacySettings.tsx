@@ -35,6 +35,11 @@ const ROWS: {
     label: "VISA タイプを表示する",
     hint: "EP / S Pass / H1B などの種別だけが公開されます。発給日や個別情報は出ません。",
   },
+  {
+    key: "email_notifications",
+    label: "メールで通知を受け取る",
+    hint: "Coffee Chat の申請・承認、投稿への返信、新着メッセージをメールでお知らせします。",
+  },
   // Coffee Chat 受付トグルは「☕ Coffee Chat」セクション側で管理するため、
   // ここでは表示しない(重複防止)。
 ];

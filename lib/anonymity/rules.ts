@@ -97,6 +97,7 @@ export type VisibilitySettings = {
   show_skills: boolean;
   show_visa: boolean;
   allow_coffee_chat: boolean;
+  email_notifications: boolean;
 };
 
 export const DEFAULT_VISIBILITY_SETTINGS: VisibilitySettings = {
@@ -105,4 +106,5 @@ export const DEFAULT_VISIBILITY_SETTINGS: VisibilitySettings = {
   show_skills: true,
   show_visa: false,
   allow_coffee_chat: true,
+  email_notifications: true,
 };
