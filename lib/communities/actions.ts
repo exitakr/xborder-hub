@@ -1,11 +1,10 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import type { CommunityKind } from "@/lib/supabase/database.types";
+import { dbGuardMessage } from "@/lib/security/rateLimit";
+import { communityRequestSchema, parseInput } from "@/lib/validation/schemas";
 
 const SCHEMA_MISSING = /relation .* does not exist/i;
-
-const VALID_KINDS = new Set<CommunityKind>(["country", "industry", "role"]);
 
 export type CommunityRequestResult =
   | { ok: true; id: string }
@@ -16,13 +15,8 @@ export async function requestCommunityAction(input: {
   name: string;
   description?: string | null;
 }): Promise<CommunityRequestResult> {
-  const name = input.name.trim();
-  if (name.length < 2)
-    return { ok: false, error: "コミュニティ名を入力してください。" };
-  if (name.length > 80)
-    return { ok: false, error: "コミュニティ名は 80 文字以内でお願いします。" };
-  if (!VALID_KINDS.has(input.kind as CommunityKind))
-    return { ok: false, error: "種別を選択してください。" };
+  const parsed = parseInput(communityRequestSchema, input);
+  if (!parsed.ok) return parsed;
 
   try {
     const supabase = await createClient();
@@ -35,9 +29,7 @@ export async function requestCommunityAction(input: {
       .from("community_requests")
       .insert({
         requester_id: user.id,
-        kind: input.kind as CommunityKind,
-        name,
-        description: input.description?.trim() || null,
+        ...parsed.data,
       })
       .select("id")
       .single();
@@ -51,7 +43,10 @@ export async function requestCommunityAction(input: {
         };
       }
       console.error("[community] request", error);
-      return { ok: false, error: "申請の送信に失敗しました。" };
+      return {
+        ok: false,
+        error: dbGuardMessage(error) ?? "申請の送信に失敗しました。",
+      };
     }
 
     return { ok: true, id: data!.id };

@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { idSchema } from "@/lib/validation/schemas";
 import type { CommunityKind } from "@/lib/supabase/database.types";
 
 export type AdminActionResult = { ok: true } | { ok: false; error: string };
@@ -61,7 +62,7 @@ export async function approveCommunityRequest(input: {
         status: "approved",
         reviewed_at: new Date().toISOString(),
       })
-      .eq("id", input.requestId);
+      .eq("id", idSchema.parse(input.requestId));
     if (updateError) {
       console.error("[admin] approve update", updateError);
       return { ok: false, error: "ステータス更新に失敗しました。" };
@@ -83,7 +84,7 @@ export async function adminDeleteThread(input: {
     const { supabase, user } = await requireAdmin();
     if (!user) return { ok: false, error: "管理者権限がありません。" };
     const { error } = await supabase.rpc("admin_delete_thread", {
-      p_id: input.threadId,
+      p_id: idSchema.parse(input.threadId),
     });
     if (error) {
       console.error("[admin] deleteThread", error);
@@ -106,7 +107,7 @@ export async function adminDeleteComment(input: {
     const { supabase, user } = await requireAdmin();
     if (!user) return { ok: false, error: "管理者権限がありません。" };
     const { error } = await supabase.rpc("admin_delete_comment", {
-      p_id: input.commentId,
+      p_id: idSchema.parse(input.commentId),
     });
     if (error) {
       console.error("[admin] deleteComment", error);
@@ -135,7 +136,7 @@ export async function updateContactStatus(input: {
     const { error } = await supabase
       .from("contact_submissions")
       .update(patch)
-      .eq("id", input.id);
+      .eq("id", idSchema.parse(input.id));
     if (error) {
       console.error("[admin] contactStatus", error);
       return { ok: false, error: "更新に失敗しました。" };
@@ -188,7 +189,7 @@ export async function rejectCommunityRequest(input: {
         reviewer_note: input.note?.trim() || null,
         reviewed_at: new Date().toISOString(),
       })
-      .eq("id", input.requestId);
+      .eq("id", idSchema.parse(input.requestId));
     if (error) {
       console.error("[admin] reject", error);
       return { ok: false, error: "ステータス更新に失敗しました。" };

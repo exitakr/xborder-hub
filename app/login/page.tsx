@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirectIfSignedIn } from "@/lib/auth/guard";
+import { safeNext } from "@/lib/security/safeNext";
 import { LoginForm } from "./LoginForm";
 
 export const metadata: Metadata = {
@@ -11,7 +12,8 @@ type Props = {
 };
 
 export default async function LoginPage({ searchParams }: Props) {
-  const { next, error } = await searchParams;
-  await redirectIfSignedIn(next ?? "/mypage");
-  return <LoginForm next={next ?? "/mypage"} initialError={error} />;
+  const { next: rawNext, error } = await searchParams;
+  const next = safeNext(rawNext);
+  await redirectIfSignedIn(next);
+  return <LoginForm next={next} initialError={error} />;
 }

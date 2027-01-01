@@ -4,12 +4,58 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { needsOnboarding } from "@/lib/profile/onboarding";
+import { allow, clientIp, RATE_LIMITED } from "@/lib/security/rateLimit";
+import { safeNext } from "@/lib/security/safeNext";
+import {
+  emailOnlySchema,
+  parseInput,
+  signInSchema,
+  signUpSchema,
+  updatePasswordSchema,
+} from "@/lib/validation/schemas";
 
 export type ActionState = {
   ok?: boolean;
   message?: string;
   error?: string;
+  /** 確認メールの再送ボタンを出すべき宛先 */
+  resendTo?: string;
 };
+
+type AuthError = { message: string; code?: string; status?: number };
+
+/** Turnstile のトークン。未導入なら undefined のまま Supabase に渡る */
+function captcha(formData: FormData) {
+  const t = formData.get("cf-turnstile-response");
+  return typeof t === "string" && t ? t : undefined;
+}
+
+/** メールを発生させる操作の共通制限(宛先ごと + 接続元ごと) */
+async function allowMail(email: string) {
+  const [byEmail, byIp] = await Promise.all([
+    allow("mail_email", email),
+    allow("mail_ip", await clientIp()),
+  ]);
+  return byEmail && byIp;
+}
+
+/**
+ * 利用者に見せるべき送信失敗なら文言を返す。「登録の有無」が分かる種類の
+ * エラーは null(= 成功と同じ表示)にしてログだけ残す。
+ */
+function mailFailure(where: string, error: AuthError): string | null {
+  console.error(`[auth] ${where}`, error.status, error.code, error.message);
+  if (error.code === "captcha_failed") return friendly(error);
+  // 「60 秒以内の再送」は登録済みの宛先でだけ起きる。表示すると登録の有無が
+  // 分かってしまうため成功扱いにする(直前のメールは送信済み)。
+  if (/security purposes/i.test(error.message)) return null;
+  if (error.status === 429 || /rate limit/i.test(error.message))
+    return "メールの送信回数が上限に達しました。しばらく待ってから再度お試しください。";
+  // SMTP 側の失敗は 500 で返る (例: "Error sending confirmation email")
+  if (/sending .*(mail|email)/i.test(error.message) || (error.status ?? 0) >= 500)
+    return "メールを送信できませんでした。時間をおいて再度お試しいただくか、お問い合わせください。";
+  return null;
+}
 
 async function siteOrigin() {
   // Prefer the configured canonical URL so email links always point at the
@@ -27,65 +73,111 @@ export async function signInWithPassword(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  if (!email || !password) {
-    return { error: "メールアドレスとパスワードを入力してください" };
-  }
+  const parsed = parseInput(signInSchema, Object.fromEntries(formData));
+  if (!parsed.ok) return { error: parsed.error };
+  const { email, password } = parsed.data;
+
+  // 宛先だけをキーにすると、第三者がわざと失敗して本人を締め出せる。
+  // そのため「メール + 接続元」と「接続元」の 2 本で数える。
+  const ip = await clientIp();
+  const [byEmail, byIp] = await Promise.all([
+    allow("login_email", `${email}|${ip}`),
+    allow("login_ip", ip),
+  ]);
+  if (!byEmail || !byIp) return { error: RATE_LIMITED };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { error } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+    options: { captchaToken: captcha(formData) },
+  });
   if (error) {
-    return { error: friendly(error.message) };
+    return {
+      error: friendly(error),
+      ...(error.code === "email_not_confirmed" ? { resendTo: email } : {}),
+    };
   }
 
-  const next = String(formData.get("next") ?? "/mypage");
+  const next = safeNext(formData.get("next"));
   if (await needsOnboarding()) {
-    redirect(`/welcome?next=${encodeURIComponent(safeNext(next))}`);
+    redirect(`/welcome?next=${encodeURIComponent(next)}`);
   }
-  redirect(safeNext(next));
+  redirect(next);
 }
 
 export async function signUpWithPassword(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const email = String(formData.get("email") ?? "").trim();
-  const password = String(formData.get("password") ?? "");
-  if (!email || password.length < 8) {
-    return { error: "パスワードは 8 文字以上で入力してください" };
-  }
+  const parsed = parseInput(signUpSchema, Object.fromEntries(formData));
+  if (!parsed.ok) return { error: parsed.error };
+  const { email, password } = parsed.data;
+  if (!(await allow("signup_ip", await clientIp())) || !(await allowMail(email)))
+    return { error: RATE_LIMITED };
 
   const supabase = await createClient();
   const origin = await siteOrigin();
-  const next = String(formData.get("next") ?? "/mypage");
+  const next = safeNext(formData.get("next"));
   const emailRedirectTo = `${origin}/auth/callback?next=${encodeURIComponent(
-    safeNext(next),
+    next,
   )}`;
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { emailRedirectTo },
+    options: { emailRedirectTo, captchaToken: captcha(formData) },
   });
+  const SENT: ActionState = {
+    ok: true,
+    resendTo: email,
+    message:
+      "確認メールを送信しました。受信箱(または迷惑メールフォルダ)のリンクから登録を完了してください。すでに登録済みのアドレスには届きません。その場合はログインするか、パスワードを再設定してください。",
+  };
   if (error) {
-    return { error: friendly(error.message) };
+    // 登録済みかどうかを第三者に教えないため、未登録時と同じ表示にする
+    if (error.code === "user_already_exists") return SENT;
+    return { error: mailFailure("signUp", error) ?? friendly(error) };
   }
 
   // If Supabase project has "Confirm email" turned OFF, signUp returns a
   // session immediately and we can drop the user straight into the app.
   if (data.session) {
     if (await needsOnboarding()) {
-      redirect(`/welcome?next=${encodeURIComponent(safeNext(next))}`);
+      redirect(`/welcome?next=${encodeURIComponent(next)}`);
     }
-    redirect(safeNext(next));
+    redirect(next);
   }
 
-  // Otherwise an email confirmation was queued. The user has to click the
-  // link before they can sign in.
+  return SENT;
+}
+
+/** 確認メールの再送。登録の有無によらず同じ文言を返す。 */
+export async function resendConfirmation(
+  _prev: ActionState,
+  formData: FormData,
+): Promise<ActionState> {
+  const parsed = parseInput(emailOnlySchema, Object.fromEntries(formData));
+  if (!parsed.ok) return { error: parsed.error };
+  const { email } = parsed.data;
+  if (!(await allowMail(email))) return { error: RATE_LIMITED, resendTo: email };
+
+  const supabase = await createClient();
+  const origin = await siteOrigin();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email,
+    options: {
+      emailRedirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/mypage")}`,
+      captchaToken: captcha(formData),
+    },
+  });
+  const failed = error && mailFailure("resend", error);
+  if (failed) return { error: failed, resendTo: email };
   return {
     ok: true,
+    resendTo: email,
     message:
-      "確認メールを送信しました。受信箱(または迷惑メールフォルダ)のリンクをクリックして登録を完了してください。届かない場合は数分待ってから再度お試しください。",
+      "確認メールを再送しました。数分待っても届かない場合は、迷惑メールフォルダをご確認ください。",
   };
 }
 
@@ -105,8 +197,10 @@ export async function requestPasswordReset(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const email = String(formData.get("email") ?? "").trim();
-  if (!email) return { error: "メールアドレスを入力してください" };
+  const parsed = parseInput(emailOnlySchema, Object.fromEntries(formData));
+  if (!parsed.ok) return { error: parsed.error };
+  const { email } = parsed.data;
+  if (!(await allowMail(email))) return { error: RATE_LIMITED };
 
   const supabase = await createClient();
   const origin = await siteOrigin();
@@ -114,18 +208,10 @@ export async function requestPasswordReset(
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
     redirectTo,
+    captchaToken: captcha(formData),
   });
-  if (error) {
-    // We intentionally return the same success message even on "user not
-    // found" so attackers can't enumerate registered emails. Real errors
-    // (rate limit, malformed email) still surface.
-    if (/rate limit/i.test(error.message)) {
-      return {
-        error:
-          "送信回数の上限に達しました。しばらく待ってから再度お試しください。",
-      };
-    }
-  }
+  const failed = error && mailFailure("resetPassword", error);
+  if (failed) return { error: failed };
 
   return {
     ok: true,
@@ -143,15 +229,9 @@ export async function updatePassword(
   _prev: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
-  const password = String(formData.get("password") ?? "");
-  const confirm = String(formData.get("confirm") ?? "");
-
-  if (password.length < 8) {
-    return { error: "パスワードは 8 文字以上で入力してください" };
-  }
-  if (password !== confirm) {
-    return { error: "パスワードが一致しません" };
-  }
+  const parsed = parseInput(updatePasswordSchema, Object.fromEntries(formData));
+  if (!parsed.ok) return { error: parsed.error };
+  const { password } = parsed.data;
 
   const supabase = await createClient();
   const {
@@ -166,18 +246,24 @@ export async function updatePassword(
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
-    return { error: friendly(error.message) };
+    return { error: friendly(error) };
   }
+  // 乗っ取り後の復旧を想定し、他の端末のセッションを無効化する
+  await supabase.auth.signOut({ scope: "others" });
 
   redirect("/mypage");
 }
 
-function safeNext(next: string) {
-  if (next.startsWith("/") && !next.startsWith("//")) return next;
-  return "/mypage";
-}
-
-function friendly(message: string) {
+function friendly({ message, code }: AuthError) {
+  if (code === "captcha_failed") {
+    return "ロボットではないことの確認に失敗しました。もう一度お試しください。";
+  }
+  if (code === "weak_password") {
+    return "推測されやすいパスワードです。別のパスワードを設定してください。";
+  }
+  if (code === "same_password") {
+    return "現在と異なるパスワードを設定してください。";
+  }
   if (/Invalid login credentials/i.test(message)) {
     return "メールアドレスまたはパスワードが間違っています";
   }
@@ -193,5 +279,6 @@ function friendly(message: string) {
   if (/email.*not.*allowed|disabled/i.test(message)) {
     return "サインアップが無効化されているか、メールが許可されていません。管理者にお問い合わせください。";
   }
-  return message;
+  console.error("[auth] unmapped error", code, message);
+  return "処理に失敗しました。時間をおいて再度お試しください。";
 }

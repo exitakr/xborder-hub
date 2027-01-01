@@ -1,18 +1,10 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
-import type { ThreadCategory } from "@/lib/supabase/database.types";
+import { dbGuardMessage } from "@/lib/security/rateLimit";
+import { createThreadSchema, parseInput } from "@/lib/validation/schemas";
 
 const SCHEMA_MISSING = /relation .* does not exist/i;
-
-const VALID_CATEGORIES = new Set<ThreadCategory>([
-  "career",
-  "life",
-  "visa",
-  "salary",
-  "family",
-  "other",
-]);
 
 export type CreateThreadResult =
   | { ok: true; id: string }
@@ -26,18 +18,8 @@ export async function createThreadAction(input: {
   title: string;
   body: string;
 }): Promise<CreateThreadResult> {
-  const title = input.title.trim();
-  const body = input.body.trim();
-  if (title.length < 5)
-    return { ok: false, error: "タイトルは 5 文字以上で入力してください。" };
-  if (title.length > 200)
-    return { ok: false, error: "タイトルは 200 文字以内で入力してください。" };
-  if (body.length < 10)
-    return { ok: false, error: "本文は 10 文字以上で入力してください。" };
-  if (body.length > 10000)
-    return { ok: false, error: "本文は 10000 文字以内で入力してください。" };
-  if (!VALID_CATEGORIES.has(input.category as ThreadCategory))
-    return { ok: false, error: "カテゴリを選択してください。" };
+  const parsed = parseInput(createThreadSchema, input);
+  if (!parsed.ok) return parsed;
 
   try {
     const supabase = await createClient();
@@ -50,12 +32,7 @@ export async function createThreadAction(input: {
       .from("threads")
       .insert({
         author_id: user.id,
-        country: input.country || null,
-        industry: input.industry || null,
-        role: input.role || null,
-        category: input.category as ThreadCategory,
-        title,
-        body,
+        ...parsed.data,
       })
       .select("id")
       .single();
@@ -69,7 +46,10 @@ export async function createThreadAction(input: {
         };
       }
       console.error("[thread/new] createThreadAction", error);
-      return { ok: false, error: "投稿の保存に失敗しました。" };
+      return {
+        ok: false,
+        error: dbGuardMessage(error) ?? "投稿の保存に失敗しました。",
+      };
     }
 
     return { ok: true, id: data!.id };

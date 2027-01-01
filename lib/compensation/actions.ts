@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
+import { compensationSchema, parseInput } from "@/lib/validation/schemas";
 
 const SCHEMA_MISSING =
   /relation .* does not exist|column .* does not exist/i;
@@ -82,21 +83,11 @@ export async function getCompShareStats(input: {
   }
 }
 
-function clampRating(v: number | null | undefined, max: number): number | null {
-  if (v == null || Number.isNaN(v)) return null;
-  return Math.min(max, Math.max(1, Math.round(v)));
-}
-
 export async function submitCompensation(
   input: CompSubmission,
 ): Promise<CompActionResult> {
-  if (!input.country)
-    return { ok: false, error: "国を選択してください。" };
-  if (!input.industry)
-    return { ok: false, error: "業界を選択してください。" };
-  if (!input.role) return { ok: false, error: "職種を選択してください。" };
-  if (!input.total_comp_range)
-    return { ok: false, error: "年収レンジ(総額)を選択してください。" };
+  const parsed = parseInput(compensationSchema, input);
+  if (!parsed.ok) return parsed;
 
   try {
     const supabase = await createClient();
@@ -108,25 +99,7 @@ export async function submitCompensation(
     const { error } = await supabase.from("compensation_data").upsert(
       {
         user_id: user.id,
-        country: input.country,
-        city: input.city?.trim() || null,
-        industry: input.industry,
-        role: input.role,
-        base_salary_range: input.base_salary_range || null,
-        bonus_range: input.bonus_range || null,
-        has_equity: input.has_equity ?? null,
-        total_comp_range: input.total_comp_range,
-        monthly_rent_range: input.monthly_rent_range || null,
-        savings_rate_range: input.savings_rate_range || null,
-        life_satisfaction: clampRating(input.life_satisfaction, 10),
-        weekly_hours_range: input.weekly_hours_range || null,
-        remote_frequency: input.remote_frequency || null,
-        english_usage_rate: input.english_usage_rate || null,
-        wlb_satisfaction: clampRating(input.wlb_satisfaction, 5),
-        visa_type: input.visa_type || null,
-        visa_difficulty: clampRating(input.visa_difficulty, 5),
-        has_pr: input.has_pr ?? null,
-        overseas_satisfaction: clampRating(input.overseas_satisfaction, 10),
+        ...parsed.data,
         reported_at: new Date().toISOString(),
       },
       { onConflict: "user_id" },

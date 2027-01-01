@@ -8,6 +8,7 @@ import {
 } from "@/lib/anonymity/rules";
 import { clientProfileToDbColumns } from "@/lib/profile/serverProfile";
 import type { Profile as ClientProfile } from "@/lib/profile/store";
+import { parseInput, profileSchema } from "@/lib/validation/schemas";
 
 export type UpdateState =
   | { ok?: undefined; error?: undefined }
@@ -28,12 +29,22 @@ export async function updateVisibilitySettings(
   } = await supabase.auth.getUser();
   if (!user) return { error: "ログインが必要です" };
 
+  const { data: existing } = await supabase
+    .from("profiles")
+    .select("visibility_settings")
+    .eq("id", user.id)
+    .maybeSingle();
+
+  // allow_coffee_chat はこのフォームに無い項目。フォーム値から作ると
+  // 保存のたびに false になるため、既存の値を引き継ぐ。
   const next: VisibilitySettings = {
+    ...DEFAULT_VISIBILITY_SETTINGS,
+    ...((existing?.visibility_settings as Partial<VisibilitySettings>) ?? {}),
     show_companies: formData.get("show_companies") === "on",
     show_salary: formData.get("show_salary") === "on",
     show_skills: formData.get("show_skills") === "on",
     show_visa: formData.get("show_visa") === "on",
-    allow_coffee_chat: formData.get("allow_coffee_chat") === "on",
+    email_notifications: formData.get("email_notifications") === "on",
   };
 
   const { error } = await supabase
@@ -41,7 +52,7 @@ export async function updateVisibilitySettings(
     .upsert(
       {
         id: user.id,
-        visibility_settings: { ...DEFAULT_VISIBILITY_SETTINGS, ...next },
+        visibility_settings: next,
       },
       { onConflict: "id" },
     );
@@ -53,7 +64,8 @@ export async function updateVisibilitySettings(
           "profiles テーブルがまだ作成されていません。Supabase で supabase/migrations/0001_init.sql を実行してください。",
       };
     }
-    return { error: error.message };
+    console.error("[mypage] save", error);
+    return { error: "保存に失敗しました。もう一度お試しください。" };
   }
 
   revalidatePath("/mypage");
@@ -75,10 +87,10 @@ export async function updateVisibilitySettings(
 export async function syncProfileBasics(
   input: ClientProfile,
 ): Promise<UpdateState> {
-  const cols = clientProfileToDbColumns(input);
+  const parsed = parseInput(profileSchema, input);
+  if (!parsed.ok) return { error: parsed.error };
+  const cols = clientProfileToDbColumns(parsed.data);
   if (!cols.display_name) return { error: "表示名を入力してください" };
-  if (cols.display_name.length > 60)
-    return { error: "表示名は 60 文字以内です" };
 
   const supabase = await createClient();
   const {
@@ -95,7 +107,7 @@ export async function syncProfileBasics(
   const visibility: VisibilitySettings = {
     ...DEFAULT_VISIBILITY_SETTINGS,
     ...((existing?.visibility_settings as Partial<VisibilitySettings>) ?? {}),
-    allow_coffee_chat: input.ccAvailable !== false,
+    allow_coffee_chat: parsed.data.ccAvailable,
   };
 
   const full = {
@@ -135,7 +147,8 @@ export async function syncProfileBasics(
           "profiles テーブルが未作成です。supabase/migrations/0001_init.sql を実行してください。",
       };
     }
-    return { error: error.message };
+    console.error("[mypage] save", error);
+    return { error: "保存に失敗しました。もう一度お試しください。" };
   }
 
   revalidatePath("/mypage");

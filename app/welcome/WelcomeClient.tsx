@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { safeNext } from "@/lib/security/safeNext";
 import { LogoMark } from "@/components/site/LogoMark";
 import { useProfile, type CareerStep } from "@/lib/profile/store";
 import {
@@ -119,7 +120,7 @@ export function WelcomeClient({ next }: { next?: string }) {
       }));
       // Fallback matches the login/auth-callback default so a direct
       // /welcome visit lands in the same place as the normal flow.
-      router.replace(next && next.startsWith("/") ? next : "/mypage");
+      router.replace(safeNext(next));
     });
   }
 

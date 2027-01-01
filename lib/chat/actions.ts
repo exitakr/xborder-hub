@@ -1,6 +1,8 @@
 "use server";
 
 import { createClient } from "@/lib/supabase/server";
+import { dbGuardMessage } from "@/lib/security/rateLimit";
+import { chatMessageSchema, parseInput } from "@/lib/validation/schemas";
 
 const SCHEMA_MISSING = /relation .* does not exist/i;
 
@@ -12,10 +14,9 @@ export async function sendChatMessage(input: {
   roomId: string;
   body: string;
 }): Promise<SendMessageResult> {
-  const body = input.body.trim();
-  if (!body) return { ok: false, error: "メッセージを入力してください。" };
-  if (body.length > 4000)
-    return { ok: false, error: "4000 文字以内で入力してください。" };
+  const parsed = parseInput(chatMessageSchema, input);
+  if (!parsed.ok) return parsed;
+  const { roomId, body } = parsed.data;
 
   try {
     const supabase = await createClient();
@@ -26,7 +27,7 @@ export async function sendChatMessage(input: {
 
     const { data, error } = await supabase
       .from("chat_messages")
-      .insert({ room_id: input.roomId, sender_id: user.id, body })
+      .insert({ room_id: roomId, sender_id: user.id, body })
       .select("id, created_at")
       .single();
 
@@ -39,7 +40,10 @@ export async function sendChatMessage(input: {
         };
       }
       console.error("[chat] sendChatMessage", error);
-      return { ok: false, error: "送信に失敗しました。" };
+      return {
+        ok: false,
+        error: dbGuardMessage(error) ?? "送信に失敗しました。",
+      };
     }
 
     return { ok: true, id: data!.id, createdAt: data!.created_at };
