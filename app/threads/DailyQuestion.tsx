@@ -7,7 +7,7 @@ import { openDailyQuestionThread } from "./actions";
 import { questionForDate, type DailyQuestion as DQ } from "./dailyQuestions";
 
 /**
- * Home-page daily prompt. The question rotates once per day (deterministic
+ * Daily prompt above the thread list. The question rotates once per day (deterministic
  * by date). 答える opens the shared thread for today's question — created
  * lazily on first tap (migration 0013) — so everyone answers in one place
  * as comments. Also shows the visit streak once it reaches 2 days.
@@ -43,7 +43,7 @@ export function DailyQuestion() {
         return;
       }
       if (res.needLogin) {
-        router.push(`/login?next=${encodeURIComponent("/home")}`);
+        router.push(`/login?next=${encodeURIComponent("/threads")}`);
         return;
       }
       setError(res.error ?? "スレッドを開けませんでした。");
@@ -51,35 +51,23 @@ export function DailyQuestion() {
   }
 
   return (
-    <section className="rise" style={{ animationDelay: "0.02s" }}>
-      <div className="bg-paper border border-ink/10 rounded-2xl shadow-pop-sm px-4 py-3 flex items-center gap-3 flex-wrap sm:flex-nowrap">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-blue font-bold whitespace-nowrap">
-              📝 今日の質問
-            </p>
-            {streak >= 2 && (
-              <span className="text-[10px] font-bold text-ink-soft bg-mustard/30 border border-mustard/60 rounded-full px-2 py-0.5 whitespace-nowrap">
-                🔥 {streak}日連続
-              </span>
-            )}
-          </div>
-          <p className="display font-bold text-[14px] lg:text-[15px] text-ink leading-snug mt-1">
-            {q.q}
-          </p>
-          {error && (
-            <p className="text-[11px] font-bold text-red-600 mt-1">{error}</p>
-          )}
-        </div>
+    <section className="border-t border-ink/15 py-4">
+      <p className="text-[13px] text-ink-soft">
+        今日の質問
+        {streak >= 2 && `・${streak}日続けて訪問中`}
+      </p>
+      <div className="flex items-baseline justify-between gap-4 mt-0.5">
+        <p className="text-[16px] text-ink">{q.q}</p>
         <button
           type="button"
           onClick={answer}
           disabled={pending}
-          className="flex-none bg-ink text-cream font-bold text-[12px] px-4 py-2 rounded-full hover:bg-blue-deep transition-colors disabled:opacity-50"
+          className="flex-none py-1 text-[15px] font-bold text-accent disabled:opacity-50"
         >
-          {pending ? "開いています…" : "答える →"}
+          {pending ? "開いています" : "答える"}
         </button>
       </div>
+      {error && <p className="text-[14px] form-error mt-1">{error}</p>}
     </section>
   );
 }

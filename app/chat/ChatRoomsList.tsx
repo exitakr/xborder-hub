@@ -38,27 +38,23 @@ export function ChatRoomsList({
       <main className="container-app py-4 lg:py-6 relative z-10 pb-24 lg:pb-6">
         <div className="max-w-2xl mx-auto space-y-4">
           <section>
-            <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
-              💬 talk rooms
-            </p>
             <h1 className="display font-bold text-[22px] sm:text-[26px] leading-tight tracking-tight text-ink mt-0.5">
               トークルーム
             </h1>
           </section>
 
           {rooms.length === 0 ? (
-            <div className="bg-paper border border-ink rounded-2xl p-8 text-center shadow-pop-sm">
-              <p className="text-3xl mb-2">☕</p>
+            <div className="bg-paper border border-ink/15 rounded-xl p-8 text-center">
               <p className="display font-bold text-[15px] text-ink">
                 トークルームはまだありません
               </p>
-              <p className="text-[12px] text-ink-soft mt-1.5 leading-relaxed">
+              <p className="text-[14px] text-ink-soft mt-1.5 leading-relaxed">
                 Coffee Chat が承認されると、ここに相手とのトークルームが
                 開きます。気になる人を探して申請してみましょう。
               </p>
               <Link
                 href="/search"
-                className="mt-4 inline-block btn-primary text-[12px] py-2"
+                className="mt-4 inline-block btn-primary text-[14px] py-2"
               >
                 キャリア検索へ →
               </Link>
@@ -69,18 +65,18 @@ export function ChatRoomsList({
                 <Link
                   key={r.id}
                   href={`/chat?room=${r.id}`}
-                  className="flex items-center gap-3 bg-cream border border-ink/20 hover:border-ink rounded-2xl p-3.5 transition-colors"
+                  className="flex items-center gap-3 bg-cream border border-ink/20 hover:border-ink/40 rounded-xl p-3.5 transition-colors"
                 >
                   <div className="w-11 h-11 rounded-full bg-jade text-ink font-bold flex items-center justify-center text-sm border border-ink/15 flex-shrink-0">
                     {initialsOf(r.partnerName)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-bold text-[14px] text-ink truncate">
+                    <p className="font-bold text-[16px] text-ink truncate">
                       {r.partnerName} さん
                     </p>
-                    <p className="text-[11px] text-ink-faint">Coffee Chat</p>
+                    <p className="text-[13px] text-ink-faint">Coffee Chat</p>
                   </div>
-                  <span className="text-[10px] text-ink-faint font-bold whitespace-nowrap">
+                  <span className="text-[12px] text-ink-faint font-bold whitespace-nowrap">
                     {whenLabel(r.lastMessageAt)}
                   </span>
                 </Link>

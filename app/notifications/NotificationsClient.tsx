@@ -3,10 +3,10 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { AppTopBar } from "@/components/site/AppTopBar";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { BottomNavMobile } from "@/components/site/BottomNavMobile";
 import {
   DEFAULT_PUSH_PREFS,
-  KIND_ICON,
   KIND_LABEL,
   requestPushPermission,
   timeAgo,
@@ -98,13 +98,10 @@ export function NotificationsClient({
           <div className="app-grid-main space-y-4">
             <section className="flex items-end justify-between gap-3 rise">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
-                  🔔 notifications
-                </p>
                 <h1 className="display font-bold text-[22px] sm:text-[26px] leading-tight tracking-tight text-ink mt-0.5">
                   通知
                   {unread > 0 && (
-                    <span className="ml-2 text-[12px] align-middle text-blue">
+                    <span className="ml-2 text-[14px] align-middle text-blue">
                       {unread}件 未読
                     </span>
                   )}
@@ -115,7 +112,7 @@ export function NotificationsClient({
                   <button
                     type="button"
                     onClick={handleMarkAllRead}
-                    className="text-[11px] font-bold text-ink-soft underline underline-offset-2"
+                    className="text-[13px] font-bold text-ink-soft underline underline-offset-2"
                   >
                     すべて既読
                   </button>
@@ -124,7 +121,7 @@ export function NotificationsClient({
                   type="button"
                   onClick={() => setSettingsOpen(true)}
                   aria-label="通知設定"
-                  className="w-9 h-9 rounded-full border border-ink/15 bg-cream flex items-center justify-center text-ink hover:border-ink transition-colors"
+                  className="w-9 h-9 rounded-full border border-ink/15 bg-cream flex items-center justify-center text-ink hover:border-ink/40 transition-colors"
                 >
                   <svg
                     width="16"
@@ -151,10 +148,10 @@ export function NotificationsClient({
                       key={f.id}
                       type="button"
                       onClick={() => setFilter(f.id)}
-                      className={`flex-none px-3 py-1.5 rounded-full text-[11px] font-bold border whitespace-nowrap transition-colors ${
+                      className={`flex-none px-3 py-1.5 rounded-full text-[13px] font-bold border whitespace-nowrap transition-colors ${
                         active
-                          ? "bg-ink text-cream border-ink"
-                          : "bg-cream text-ink-soft border-ink/15 hover:border-ink"
+                          ? "bg-ink text-cream border-ink/15"
+                          : "bg-cream text-ink-soft border-ink/15 hover:border-ink/40"
                       }`}
                     >
                       {f.label}
@@ -167,52 +164,49 @@ export function NotificationsClient({
             {/* List */}
             <section>
               {visible.length === 0 ? (
-                <div className="text-center py-12">
-                  <p className="text-3xl mb-2">🕊</p>
-                  <p className="display font-bold text-[14px] text-ink">
-                    通知はまだありません
-                  </p>
-                  <p className="text-[11px] text-ink-soft mt-1">
-                    スレッドへの返信や Coffee Chat の承認がここに届きます。
-                  </p>
-                </div>
+                <EmptyState
+                  title="通知はまだありません"
+                  body="スレッドへの返信や、Coffee Chat の申請と承認がここに届きます。"
+                >
+                  <Link href="/threads">スレッドを見る</Link>
+                </EmptyState>
               ) : (
-                <ul className="divide-y divide-ink/10">
+                <ul className="divide-y divide-ink/15 border-t border-ink/15">
                   {visible.map((n) => (
                     <li key={n.id}>
                       <Link
                         href={n.href ?? "#"}
                         onClick={() => handleMarkRead(n.id)}
-                        className="block py-4 flex items-start gap-3 hover:bg-paper transition-colors px-2 -mx-2 rounded-xl"
+                        className="flex items-start py-4"
                       >
-                        <div className="w-9 h-9 rounded-lg bg-cream border border-ink/15 flex items-center justify-center text-base flex-shrink-0">
-                          {KIND_ICON[n.kind as NotificationKind]}
-                        </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-[11px] text-ink-soft font-bold">
+                          <p className="text-[13px] text-ink-soft font-bold">
                             {n.group && (
-                              <span className="text-ink">{n.group} · </span>
+                              <span className="text-ink">{n.group}・</span>
                             )}
-                            {KIND_LABEL[n.kind as NotificationKind]} ·{" "}
+                            {KIND_LABEL[n.kind as NotificationKind]}・
                             <span className="text-ink-faint">
                               {timeAgo(n.createdAt)}
                             </span>
                           </p>
-                          <p className="text-[14px] text-ink font-bold leading-tight mt-0.5">
+                          <p
+                            className={`text-[16px] leading-[1.6] text-ink mt-0.5 ${n.read ? "" : "font-bold"}`}
+                          >
+                            {!n.read && (
+                              <span
+                                className="unread-dot"
+                                role="img"
+                                aria-label="未読"
+                              />
+                            )}
                             {n.title}
                           </p>
                           {n.body && (
-                            <p className="text-[12px] text-ink-soft mt-0.5 line-clamp-2">
+                            <p className="text-[14px] text-ink-soft mt-0.5 line-clamp-2">
                               {n.body}
                             </p>
                           )}
                         </div>
-                        {!n.read && (
-                          <span
-                            className="w-2 h-2 rounded-full bg-jade-deep mt-3 flex-shrink-0"
-                            aria-label="未読"
-                          />
-                        )}
                       </Link>
                     </li>
                   ))}
@@ -225,7 +219,7 @@ export function NotificationsClient({
                   onClick={() => {
                     if (confirm("通知履歴をすべて削除しますか?")) clear();
                   }}
-                  className="mt-6 text-[11px] text-ink-faint font-bold underline"
+                  className="mt-6 text-[13px] text-ink-faint font-bold underline"
                 >
                   履歴をクリア
                 </button>
@@ -290,9 +284,6 @@ function PushSettingsModal({
           <div className="w-10 h-1 bg-ink/20 rounded-full mx-auto mb-4 lg:hidden" />
           <div className="flex items-center justify-between mb-4">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-ink-faint font-bold">
-                push notifications
-              </p>
               <h3 className="display font-bold text-[20px] text-ink mt-1">
                 プッシュ通知設定
               </h3>
@@ -319,14 +310,14 @@ function PushSettingsModal({
           {/* Permission status */}
           <div className="mb-3 flex items-center justify-between gap-3 bg-paper border border-ink/15 rounded-xl px-3 py-2">
             <div>
-              <p className="text-[12px] font-bold text-ink">
+              <p className="text-[14px] font-bold text-ink">
                 ブラウザ通知の許可
               </p>
-              <p className="text-[11px] text-ink-soft">
+              <p className="text-[13px] text-ink-soft">
                 {perm === "granted"
-                  ? "✅ 許可済み — デバイスに通知が届きます"
+                  ? "許可済み — デバイスに通知が届きます"
                   : perm === "denied"
-                    ? "🚫 ブロック中 — ブラウザ設定から許可してください"
+                    ? "ブロック中 — ブラウザ設定から許可してください"
                     : "未設定 — オンにすると許可ダイアログが出ます"}
               </p>
             </div>
@@ -334,7 +325,7 @@ function PushSettingsModal({
               <button
                 type="button"
                 onClick={async () => setPerm(await requestPushPermission())}
-                className="text-[11px] font-bold text-blue underline"
+                className="text-[13px] font-bold text-blue underline"
               >
                 許可する
               </button>
@@ -347,7 +338,7 @@ function PushSettingsModal({
                 key={row.key}
                 className="flex items-center justify-between gap-3 py-2.5 px-2 rounded-lg hover:bg-paper transition-colors cursor-pointer"
               >
-                <span className="text-[13px] font-bold text-ink">
+                <span className="text-[15px] font-bold text-ink">
                   {row.label}
                 </span>
                 <ToggleSwitch
@@ -358,18 +349,18 @@ function PushSettingsModal({
             ))}
           </div>
 
-          <div className="flex items-center justify-between mt-4 pt-4 border-t border-dashed border-ink/15">
+          <div className="flex items-center justify-between mt-4 pt-4 border-t border-ink/15">
             <button
               type="button"
               onClick={() => setAll(false)}
-              className="text-[11px] text-ink-soft font-bold underline"
+              className="text-[13px] text-ink-soft font-bold underline"
             >
               すべてオフ
             </button>
             <button
               type="button"
               onClick={() => setAll(true)}
-              className="text-[11px] text-blue font-bold underline"
+              className="text-[13px] text-blue font-bold underline"
             >
               すべてオン
             </button>

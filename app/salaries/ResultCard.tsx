@@ -27,7 +27,7 @@ export function ResultCard({
 }) {
   const c = findCountryByDb(country);
   const r = findRoleByDb(role);
-  const flag = c?.flag ?? "🌏";
+  const flag = c?.flag ?? "";
   const countryJa = c?.ja ?? country;
   const roleJa = r?.ja ?? role;
 
@@ -47,30 +47,29 @@ export function ResultCard({
   const ogPreview = `/og/result?${ogParams.toString()}`;
 
   const shareText = hasPct
-    ? `私の年収は ${countryJa} × ${roleJa} で上位${stats.topPct}%相当でした（X Border Hub の実データ${stats.sampleN}件）。あなたの位置も匿名でわかります👇`
-    : `${countryJa}で働く${roleJa}の年収データに貢献しました。海外キャリアのリアルな年収・家賃・ビザを匿名で見られる X Border Hub 👇`;
+    ? `私の年収は ${countryJa} × ${roleJa} で上位${stats.topPct}%相当でした（X Border Hub の実データ${stats.sampleN}件）。あなたの位置も匿名でわかります`
+    : `${countryJa}で働く${roleJa}の年収データに貢献しました。海外キャリアのリアルな年収・家賃・ビザを匿名で見られる X Border Hub `;
 
   return (
-    <div className="bg-paper border border-ink rounded-3xl p-5 lg:p-7 shadow-pop text-center">
-      <p className="text-3xl mb-1">🎉</p>
+    <div className="bg-paper border border-ink/15 rounded-xl p-5 lg:p-7 text-center">
       <h2 className="display font-bold text-[20px] text-ink leading-tight">
         投稿ありがとうございます!
       </h2>
-      <p className="text-[12px] text-ink-soft mt-1.5">
+      <p className="text-[14px] text-ink-soft mt-1.5">
         全メンバーの詳細データが閲覧できるようになりました。
       </p>
 
       {/* Result headline */}
       <div className="my-5">
         {hasPct ? (
-          <div className="bg-ink text-cream rounded-2xl p-6">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-bold">
+          <div className="bg-ink text-cream rounded-xl p-6">
+            <p className="text-[13px] text-cream/70 font-bold">
               {flag} {countryJa} × {roleJa}
             </p>
             <p className="display font-bold text-[44px] leading-none text-mustard mt-2">
               上位 {stats.topPct}%
             </p>
-            <p className="text-[11px] text-cream/70 mt-2">
+            <p className="text-[13px] text-cream/70 mt-2">
               {stats.scope === "country"
                 ? `${countryJa}の実データ ${stats.sampleN} 件中(職種横断)`
                 : `${countryJa} × ${roleJa} の実データ ${stats.sampleN} 件中`}
@@ -78,14 +77,14 @@ export function ResultCard({
             </p>
           </div>
         ) : (
-          <div className="bg-cream border border-ink/15 rounded-2xl p-6">
-            <p className="text-[11px] uppercase tracking-[0.24em] text-ink-soft font-bold">
+          <div className="bg-cream border border-ink/15 rounded-xl p-6">
+            <p className="text-[13px] text-ink-soft font-bold">
               {flag} {countryJa} × {roleJa}
             </p>
             <p className="display font-bold text-[22px] leading-tight text-ink mt-2">
               あなたは最初期の貢献者です
             </p>
-            <p className="text-[12px] text-ink-soft mt-2 leading-relaxed">
+            <p className="text-[14px] text-ink-soft mt-2 leading-relaxed">
               この組み合わせはまだデータが少なく(現在 {stats.sampleN} 件)、
               5件集まると上位%が表示されます。シェアで仲間を呼ぶと早く集まります。
             </p>
@@ -97,7 +96,7 @@ export function ResultCard({
         <ShareButtons url={landing} text={shareText} source="salary_result" />
       </div>
 
-      <p className="text-[10px] text-ink-faint mb-4 leading-relaxed">
+      <p className="text-[12px] text-ink-faint mb-4 leading-relaxed">
         シェアされるのは匿名のレンジ情報のみです(個人の金額・プロフィールは含まれません)。
         <br />
         <a href={ogPreview} target="_blank" rel="noopener noreferrer" className="underline">
@@ -108,7 +107,7 @@ export function ResultCard({
       <button
         type="button"
         onClick={onDone}
-        className="text-[12px] font-bold text-blue underline underline-offset-2"
+        className="text-[14px] font-bold text-blue underline underline-offset-2"
       >
         データを見る →
       </button>

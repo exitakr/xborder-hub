@@ -134,17 +134,17 @@ export function ContributeForm({
   }
 
   return (
-    <div className="bg-paper border border-ink rounded-3xl p-5 lg:p-7 shadow-pop">
+    <div className="border-t border-ink/15 pt-5">
       <h2 className="display font-bold text-[20px] text-ink leading-tight">
         {own ? "あなたのデータを編集" : "あなたのデータを投稿"}
       </h2>
-      <p className="text-[12px] text-ink-soft mt-1.5 leading-relaxed">
+      <p className="text-[14px] text-ink-soft mt-1.5 leading-relaxed">
         すべて<b>匿名</b>で公開されます(名前・プロフィールとは紐付きません)。
         レンジ選択のみで、具体的な金額は収集しません。
       </p>
 
       {/* 基本 */}
-      <Section title="📍 ポジション(必須)">
+      <Section title="ポジション(必須)">
         <div className="grid grid-cols-2 gap-3">
           <Field label="国 *">
             <select
@@ -198,7 +198,7 @@ export function ContributeForm({
       </Section>
 
       {/* 報酬 */}
-      <Section title="💴 報酬">
+      <Section title="報酬">
         <div className="grid grid-cols-2 gap-3">
           <Field label="年収(総額・円換算)*">
             <select
@@ -251,7 +251,7 @@ export function ContributeForm({
       </Section>
 
       {/* 生活 */}
-      <Section title="🏠 生活">
+      <Section title="生活">
         <div className="grid grid-cols-2 gap-3">
           <Field label="家賃 / 月(円換算)">
             <select
@@ -330,7 +330,7 @@ export function ContributeForm({
       </Section>
 
       {/* ビザ */}
-      <Section title="🛂 ビザ・満足度">
+      <Section title="ビザ・満足度">
         <div className="grid grid-cols-2 gap-3">
           <Field label="ビザ">
             <select
@@ -361,7 +361,7 @@ export function ContributeForm({
       </Section>
 
       {error && (
-        <p className="text-[11px] font-bold text-red-600 mt-4">{error}</p>
+        <p className="text-[13px] font-bold form-error mt-4">{error}</p>
       )}
 
       <div className="flex items-center justify-between gap-3 mt-6">
@@ -369,7 +369,7 @@ export function ContributeForm({
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2.5 text-[12px] font-bold text-ink-soft"
+            className="px-4 py-2.5 text-[14px] font-bold text-ink-soft"
           >
             キャンセル
           </button>
@@ -401,8 +401,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="mt-6 pt-5 border-t border-dashed border-ink/15 first:border-0">
-      <p className="text-[11px] font-bold text-ink mb-3">{title}</p>
+    <section className="mt-6 pt-5 border-t border-ink/15 first:border-0">
+      <p className="text-[13px] font-bold text-ink mb-3">{title}</p>
       {children}
     </section>
   );
@@ -439,7 +439,7 @@ function Toggle({
           key={String(v)}
           type="button"
           onClick={() => onChange(v)}
-          className={`flex-1 px-2 py-2 rounded text-[12px] font-bold transition-colors ${
+          className={`flex-1 px-2 py-2 rounded text-[14px] font-bold transition-colors ${
             value === v ? "bg-ink text-cream" : "text-ink-soft"
           }`}
         >
@@ -466,7 +466,7 @@ function RatingRow({
           key={n}
           type="button"
           onClick={() => onChange(value === n ? 0 : n)}
-          className={`w-8 h-8 rounded-lg border text-[11px] font-bold transition-colors ${
+          className={`w-8 h-8 rounded-lg border text-[13px] font-bold transition-colors ${
             n <= value
               ? "bg-blue text-cream border-blue"
               : "bg-cream text-ink-soft border-ink/15"

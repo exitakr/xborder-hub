@@ -58,44 +58,20 @@ export function LoginForm({
           <div className="display font-bold text-[15px] leading-none tracking-tight text-ink">
             X Border Hub
           </div>
-          <div className="text-[9px] uppercase tracking-[0.22em] text-ink-faint mt-0.5">
-            Global Career Path
-          </div>
         </div>
       </Link>
 
-      <div className="auth-card flex-1">
-        <div className="mb-6">
-          <p className="text-[10px] uppercase tracking-[0.24em] text-blue font-bold mb-2">
-            {mode === "signup" ? "JOIN" : "WELCOME BACK"}
-          </p>
-          <h1 className="display font-bold text-[26px] lg:text-[32px] leading-tight text-ink">
-            {mode === "signup" ? (
-              <>
-                次の一歩、
-                <br />
-                <span className="serif-it text-[30px] lg:text-[36px] u-blue">
-                  ここから始める
-                </span>
-              </>
-            ) : (
-              <>
-                おかえり、
-                <br />
-                <span className="serif-it text-[30px] lg:text-[36px] u-blue">
-                  軌跡を残そう
-                </span>
-              </>
-            )}
-          </h1>
-        </div>
+      <div className="auth-card">
+        <h1 className="font-bold text-[22px] text-ink mb-5">
+          {mode === "signup" ? "アカウントを作成" : "ログイン"}
+        </h1>
 
         {/* Mode tabs */}
-        <div className="inline-flex gap-1 p-1 bg-cream border border-ink rounded-xl mb-5 shadow-pop-sm">
+        <div className="inline-flex gap-1 p-1 bg-cream border border-ink/15 rounded-xl mb-5">
           <button
             type="button"
             onClick={() => setMode("signin")}
-            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-bold transition-colors ${
               mode === "signin" ? "bg-ink text-cream" : "text-ink-soft"
             }`}
           >
@@ -104,7 +80,7 @@ export function LoginForm({
           <button
             type="button"
             onClick={() => setMode("signup")}
-            className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+            className={`px-3 py-1.5 rounded-lg text-[13px] font-bold transition-colors ${
               mode === "signup" ? "bg-ink text-cream" : "text-ink-soft"
             }`}
           >
@@ -113,20 +89,20 @@ export function LoginForm({
         </div>
 
         {state.ok && state.message && (
-          <div className="mb-4 bg-jade/20 border border-jade rounded-xl p-3 text-[12px] text-ink leading-relaxed">
+          <div className="mb-4 bg-jade/20 border border-jade rounded-xl p-3 text-[14px] text-ink leading-relaxed">
             ✓ {state.message}
           </div>
         )}
         {(state.error || initialError) && (
-          <div className="mb-4 bg-paper border border-ink rounded-xl p-3 text-[12px] text-ink leading-relaxed">
-            ⚠ {state.error ?? initialError}
+          <div className="mb-4 bg-paper border border-ink/15 rounded-xl p-3 text-[14px] text-ink leading-relaxed">
+            {state.error ?? initialError}
           </div>
         )}
 
         {state.resendTo && (
           <form
             action={resendAction}
-            className="mb-5 border-l-2 border-ink/20 pl-3 text-[12px] text-ink-soft leading-relaxed"
+            className="mb-5 border-l-2 border-ink/20 pl-3 text-[14px] text-ink-soft leading-relaxed"
           >
             <input type="hidden" name="email" value={state.resendTo} />
             <p>
@@ -214,7 +190,7 @@ export function LoginForm({
 
         {/* Password reset entry — always visible when in sign-in mode */}
         {mode === "signin" && (
-          <p className="text-[12px] text-ink-soft mt-4 text-center">
+          <p className="text-[14px] text-ink-soft mt-4 text-center">
             パスワードを忘れた?{" "}
             <Link
               href="/login/forgot"
@@ -225,7 +201,7 @@ export function LoginForm({
           </p>
         )}
 
-        <p className="text-[11px] text-ink-faint mt-5 leading-relaxed">
+        <p className="text-[13px] text-ink-faint mt-5 leading-relaxed">
           続行することで、X Border Hub の
           <Link
             href="/legal/terms"
@@ -244,9 +220,6 @@ export function LoginForm({
         </p>
       </div>
 
-      <p className="serif-it text-[14px] text-ink-faint mt-10 text-center">
-        crossing borders, one career at a time.
-      </p>
     </main>
   );
 }

@@ -29,8 +29,8 @@ export async function GET(request: Request) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 64,
-          background: "linear-gradient(135deg, #0A1F3D 0%, #1FA89E 100%)",
-          color: "#FAFAF7",
+          background: "linear-gradient(135deg, #1B1F1D 0%, #1A4D2E 100%)",
+          color: "#FFFFFF",
           fontFamily: "sans-serif",
         }}
       >
@@ -40,11 +40,11 @@ export async function GET(request: Request) {
               width: 44,
               height: 44,
               borderRadius: 12,
-              background: "#FFC93C",
+              background: "#DCE4DE",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#0A1F3D",
+              color: "#1B1F1D",
               fontSize: 26,
               fontWeight: 800,
             }}
@@ -60,14 +60,14 @@ export async function GET(request: Request) {
           <div style={{ fontSize: 32, color: "#cfeeea", letterSpacing: 3 }}>
             GLOBAL CAREER READINESS
           </div>
-          <div style={{ fontSize: 150, fontWeight: 800, lineHeight: 1, color: "#FFC93C" }}>
+          <div style={{ fontSize: 150, fontWeight: 800, lineHeight: 1, color: "#DCE4DE" }}>
             {score}
             <span style={{ fontSize: 60, color: "#cfeeea" }}> / 100</span>
           </div>
           <div style={{ fontSize: 44, fontWeight: 800 }}>{band}</div>
         </div>
 
-        <div style={{ fontSize: 24, color: "#FFE9A8", fontWeight: 700 }}>
+        <div style={{ fontSize: 24, color: "#DCE4DE", fontWeight: 700 }}>
           海外転職 準備度チェック · xbordercareer.com/check
         </div>
       </div>

@@ -156,7 +156,7 @@ export async function addCommentAction(input: {
 }
 
 /**
- * Toggle a 👍/👎 on a thread or comment. Three-state: tapping the same
+ * Toggle a /on a thread or comment. Three-state: tapping the same
  * kind removes it; tapping the other kind flips it. Counts are kept in
  * sync by the tg_sync_reaction_counts trigger from migration 0002.
  */

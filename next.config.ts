@@ -27,8 +27,8 @@ const dev = process.env.NODE_ENV !== "production";
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline' ${dev ? "'unsafe-eval'" : ""} ${turnstile} ${posthog} ${posthogAssets}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data: blob:",
   `connect-src 'self' ${supabase} ${supabase.replace(/^http/, "ws")} ${posthog} ${posthogAssets} ${sentry} ${dev ? "ws:" : ""}`,
   `frame-src ${turnstile || "'none'"}`,

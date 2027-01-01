@@ -18,13 +18,10 @@ export default async function ContactPage() {
 
   return (
     <>
-      <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
-        Contact
-      </p>
       <h1 className="display font-bold text-[28px] lg:text-[36px] leading-tight text-ink mt-1 mb-3">
         お問い合わせ
       </h1>
-      <div className="bg-paper border border-ink/10 rounded-2xl p-5 lg:p-7 my-6 shadow-pop-sm">
+      <div className="bg-paper border border-ink/10 rounded-xl p-5 lg:p-7 my-6">
         <ContactForm
           initialEmail={user?.email ?? ""}
           initialName={profile?.display_name ?? ""}
@@ -34,7 +31,7 @@ export default async function ContactPage() {
       <h2 className="display font-bold text-[18px] text-ink mt-10 mb-3">
         よくあるご質問
       </h2>
-      <ul className="list-disc pl-6 space-y-2 my-3 text-[13px]">
+      <ul className="list-disc pl-6 space-y-2 my-3 text-[15px]">
         <li>
           <strong>アカウント削除</strong>:
           種別「アカウント削除・データ修正」を選び、登録メールアドレスを
@@ -57,7 +54,7 @@ export default async function ContactPage() {
         </li>
       </ul>
 
-      <p className="text-[11px] text-ink-faint mt-10 border-t border-ink/10 pt-4 leading-relaxed">
+      <p className="text-[13px] text-ink-faint mt-10 border-t border-ink/10 pt-4 leading-relaxed">
         本サイトのお問い合わせ内容は Supabase 上の暗号化されたデータベースに
         保存され、運営者のみが閲覧します。返信は登録いただいたメールアドレス宛
         にお送りします。詳細は{" "}

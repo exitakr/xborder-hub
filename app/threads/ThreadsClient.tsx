@@ -3,591 +3,468 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AppFooter } from "@/components/site/AppFooter";
 import { AppTopBar } from "@/components/site/AppTopBar";
 import { BottomNavMobile } from "@/components/site/BottomNavMobile";
 import { DeleteSampleButton } from "@/components/site/DeleteSampleButton";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { toast } from "@/components/ui/Toast";
 import { requestCommunityAction } from "@/lib/communities/actions";
 import { dismissSample } from "@/lib/samples/actions";
-import { toggleReactionAction } from "@/app/thread/actions";
+import { useThreadReadState } from "@/lib/threads/readState";
+import { DailyQuestion } from "./DailyQuestion";
 import {
   CATEGORIES,
   COUNTRIES,
   INDUSTRIES,
   LABELS,
   ROLES,
-  SORTS,
   THREADS,
-  type Sort,
   type Thread,
 } from "./data";
-
 
 type CommunityChip = {
   id: string;
   kind: "country" | "industry" | "role";
   label: string;
-  members_count: number;
 };
+type Tab = "new" | "popular" | "joined";
+type FilterKey = "country" | "industry" | "role" | "category";
+type Filters = Record<FilterKey, string>;
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "new", label: "新着" },
+  { id: "popular", label: "話題" },
+  { id: "joined", label: "参加中" },
+];
+const FILTERS: {
+  key: FilterKey;
+  label: string;
+  options: ReadonlyArray<{ readonly v: string; readonly label: string }>;
+}[] = [
+  { key: "country", label: "国", options: COUNTRIES },
+  { key: "industry", label: "業界", options: INDUSTRIES },
+  { key: "role", label: "職種", options: ROLES },
+  { key: "category", label: "カテゴリ", options: CATEGORIES },
+];
+const NO_FILTERS: Filters = { country: "", industry: "", role: "", category: "" };
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+const matches = (t: Thread, f: Filters) =>
+  FILTERS.every(({ key }) => !f[key] || t[key] === f[key]);
 
 export function ThreadsClient({
   isLoggedIn = false,
   dbThreads = [],
+  joinedIds = [],
   isAdmin = false,
   dismissedKeys = [],
   communities = [],
 }: {
   isLoggedIn?: boolean;
   dbThreads?: Thread[];
+  joinedIds?: string[];
   isAdmin?: boolean;
   dismissedKeys?: string[];
   communities?: CommunityChip[];
 } = {}) {
   const router = useRouter();
-  const [country, setCountry] = useState<string>("");
-  const [industry, setIndustry] = useState<string>("");
-  const [role, setRole] = useState<string>("");
-  const [category, setCategory] = useState<string>("");
-  const [sort, setSort] = useState<Sort>("new");
-  const [voted, setVoted] = useState<Record<string, "up" | "down" | null>>({});
+  const [tab, setTab] = useState<Tab>("new");
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [applyOpen, setApplyOpen] = useState(false);
-  const [applyKind, setApplyKind] = useState("country");
-  const [applyName, setApplyName] = useState("");
-  const [applyDesc, setApplyDesc] = useState("");
-  const [applyError, setApplyError] = useState<string | null>(null);
-  const [applySuccess, setApplySuccess] = useState(false);
-  const [applyPending, startApply] = useTransition();
-
-  function submitCommunityRequest(e: React.FormEvent) {
-    e.preventDefault();
-    setApplyError(null);
-    startApply(async () => {
-      const res = await requestCommunityAction({
-        kind: applyKind,
-        name: applyName,
-        description: applyDesc,
-      });
-      if (res.ok) {
-        setApplySuccess(true);
-        setApplyName("");
-        setApplyDesc("");
-        setTimeout(() => {
-          setApplyOpen(false);
-          setApplySuccess(false);
-        }, 1600);
-      } else {
-        setApplyError(res.error);
-      }
-    });
-  }
-
-  const UUID_RE =
-    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-  // Always show seeded samples alongside DB threads so the feed never reads
-  // as empty for newcomers. Samples are tagged so the card can render a
-  // visible "サンプル" badge. Admin-dismissed samples (dismissed_samples) are
-  // still filtered out for all users.
-  const dismissed = useMemo(() => new Set(dismissedKeys), [dismissedKeys]);
-  const dbIds = useMemo(() => new Set(dbThreads.map((t) => t.id)), [dbThreads]);
-  const source = [
-    ...dbThreads,
-    ...THREADS.filter((s) => !dbIds.has(s.id)),
-  ].filter((t) => !dismissed.has(`thread:${t.id}`));
-
   const [, startDismiss] = useTransition();
-  function hideSample(key: string) {
+  const readState = useThreadReadState();
+
+  const source = useMemo(() => {
+    const dismissed = new Set(dismissedKeys);
+    const dbIds = new Set(dbThreads.map((t) => t.id));
+    return [...dbThreads, ...THREADS.filter((s) => !dbIds.has(s.id))].filter(
+      (t) => !dismissed.has(`thread:${t.id}`),
+    );
+  }, [dbThreads, dismissedKeys]);
+
+  const inTab = useMemo(() => {
+    if (tab === "joined") {
+      const joined = new Set(joinedIds);
+      return source.filter((t) => joined.has(t.id));
+    }
+    if (tab === "popular") {
+      // 実際の投稿を先に、反応の多い順。見本の数字は順位に使わない
+      const score = (t: Thread) =>
+        UUID_RE.test(t.id) ? t.ups + t.replies * 2 : -1;
+      return [...source].sort((a, b) => score(b) - score(a));
+    }
+    return source;
+  }, [source, tab, joinedIds]);
+
+  const visible = useMemo(
+    () => inTab.filter((t) => matches(t, filters)),
+    [inTab, filters],
+  );
+
+  const activeFilters = FILTERS.filter(({ key }) => filters[key]);
+
+  // 0 件のとき、外すと見つかる条件を具体的に案内する
+  const relax = useMemo(
+    () =>
+      visible.length > 0
+        ? null
+        : (FILTERS.filter(({ key }) => filters[key])
+            .map((f) => ({
+              ...f,
+              n: inTab.filter((t) => matches(t, { ...filters, [f.key]: "" }))
+                .length,
+            }))
+            .filter((f) => f.n > 0)
+            .sort((a, b) => b.n - a.n)[0] ?? null),
+    [visible, filters, inTab],
+  );
+
+  function setFilter(key: FilterKey, v: string) {
+    setFilters((f) => ({ ...f, [key]: v }));
+  }
+  function openApply() {
+    if (isLoggedIn) setApplyOpen(true);
+    else router.push(`/login?next=${encodeURIComponent("/threads")}`);
+  }
+  function hideSample(id: string) {
     startDismiss(async () => {
-      await dismissSample(key);
+      await dismissSample(`thread:${id}`);
       router.refresh();
     });
-  }
-
-  const visible = useMemo(() => {
-    let list = source.filter((t) => {
-      if (country && t.country !== country) return false;
-      if (industry && t.industry !== industry) return false;
-      if (role && t.role !== role) return false;
-      if (category && t.category !== category) return false;
-      return true;
-    });
-    if (sort === "popular") {
-      list = [...list].sort((a, b) => b.ups - a.ups);
-    }
-    return list;
-  }, [country, industry, role, category, sort, source]);
-
-  function toggleVote(id: string, kind: "up" | "down") {
-    setVoted((v) => ({ ...v, [id]: v[id] === kind ? null : kind }));
-    if (UUID_RE.test(id)) {
-      void toggleReactionAction({ targetType: "thread", targetId: id, kind });
-    }
-  }
-
-  function requireLoginThen(action: () => void, returnTo = "/threads") {
-    if (!isLoggedIn) {
-      router.push(`/login?next=${encodeURIComponent(returnTo)}`);
-      return;
-    }
-    action();
-  }
-
-  const activeCount = [country, industry, role, category].filter(Boolean).length;
-  function clearFilters() {
-    setCountry("");
-    setIndustry("");
-    setRole("");
-    setCategory("");
   }
 
   return (
     <>
       <AppTopBar active="threads" />
 
-      <main className="container-app py-4 lg:py-6 relative z-10 pb-24 lg:pb-6">
+      <main className="container-app">
         <div className="app-grid">
-          <div className="app-grid-main space-y-4">
-            <section className="flex items-end justify-between gap-3 flex-wrap rise">
-              <div>
-                <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
-                  💬 コミュニティ
-                </p>
-                <h1 className="display font-bold text-[22px] sm:text-[26px] leading-tight tracking-tight text-ink mt-0.5">
-                  みんなのスレッド
-                </h1>
+          <div className="app-grid-main">
+            <h1 className="sr-only">みんなのスレッド</h1>
+            <div className="flex items-center gap-6 pt-3">
+              <div role="tablist" aria-label="並び順" className="flex gap-6">
+                {TABS.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={tab === t.id}
+                    onClick={() => setTab(t.id)}
+                    className={`py-2.5 text-[15px] border-b-2 ${
+                      tab === t.id
+                        ? "border-accent font-bold text-ink"
+                        : "border-transparent text-ink-soft"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
               <button
                 type="button"
-                onClick={() => requireLoginThen(() => setApplyOpen(true))}
-                className="text-[11px] font-bold text-blue underline underline-offset-2"
+                aria-expanded={filterOpen}
+                aria-controls="thread-filters"
+                onClick={() => setFilterOpen((v) => !v)}
+                className="ml-auto py-2.5 text-[15px] text-accent"
               >
-                + コミュニティを申請
+                絞り込み
+                {activeFilters.length > 0 && `（${activeFilters.length}）`}
               </button>
-            </section>
+            </div>
 
-            {/* Active communities — admin-approved ones appear here */}
-            {communities.length > 0 && (
-              <section className="rise" style={{ animationDelay: "0.02s" }}>
-                <div className="flex gap-1.5 overflow-x-auto hide-scroll pb-1">
-                  {communities.map((c) => (
-                    <span
-                      key={c.id}
-                      className="flex-none inline-flex items-baseline gap-1.5 bg-cream border border-ink/10 rounded-full px-3 py-1"
-                    >
-                      <span className="text-[11px] font-bold text-ink whitespace-nowrap">
-                        {c.label}
-                      </span>
-                      {c.members_count > 0 && (
-                        <span className="text-[9px] font-bold text-ink-faint whitespace-nowrap">
-                          {c.members_count}人
-                        </span>
-                      )}
+            {filterOpen && (
+              <div
+                id="thread-filters"
+                className="grid grid-cols-2 lg:grid-cols-4 gap-3 py-4 border-t border-ink/15"
+              >
+                {FILTERS.map((f) => (
+                  <label key={f.key} className="block">
+                    <span className="block text-[13px] text-ink-soft mb-1">
+                      {f.label}
                     </span>
-                  ))}
-                </div>
-              </section>
+                    <select
+                      value={filters[f.key]}
+                      onChange={(e) => setFilter(f.key, e.target.value)}
+                      className="filter-select"
+                    >
+                      <option value="">すべて</option>
+                      {f.options.map((o) => (
+                        <option key={o.v} value={o.v}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
+              </div>
             )}
 
-            {/* Filter bar — 4 axes in a single dense row */}
-            <section className="rise" style={{ animationDelay: "0.04s" }}>
-              <div className="bg-paper border border-ink rounded-2xl p-3 lg:p-4 shadow-pop-sm">
-                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-                  <FilterSelect
-                    label="国"
-                    value={country}
-                    onChange={setCountry}
-                    options={COUNTRIES}
-                  />
-                  <FilterSelect
-                    label="業界"
-                    value={industry}
-                    onChange={setIndustry}
-                    options={INDUSTRIES}
-                  />
-                  <FilterSelect
-                    label="職種"
-                    value={role}
-                    onChange={setRole}
-                    options={ROLES}
-                  />
-                  <FilterSelect
-                    label="カテゴリ"
-                    value={category}
-                    onChange={setCategory}
-                    options={CATEGORIES}
-                  />
-                </div>
-
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-dashed border-ink/15">
-                  <p className="text-[11px] text-ink-soft font-bold">
-                    {visible.length} 件のスレッド
-                    {activeCount > 0 && (
-                      <span className="text-ink-faint font-normal">
-                        {" "}
-                        · {activeCount} 件のフィルタ
-                      </span>
-                    )}
-                  </p>
-                  <div className="flex items-center gap-2">
-                    {activeCount > 0 && (
-                      <button
-                        type="button"
-                        onClick={clearFilters}
-                        className="text-[11px] text-ink-soft font-bold underline"
-                      >
-                        リセット
-                      </button>
-                    )}
-                    <div className="inline-flex gap-0.5 p-0.5 bg-cream border border-ink/15 rounded-lg">
-                      {SORTS.map((s) => (
-                        <button
-                          key={s.id}
-                          type="button"
-                          onClick={() => setSort(s.id)}
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors ${
-                            sort === s.id
-                              ? "bg-ink text-cream"
-                              : "text-ink-soft"
-                          }`}
-                        >
-                          {s.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            {/* Threads feed — flat, tight list */}
-            <section className="space-y-2">
-              {visible.length === 0 ? (
-                <div className="bg-paper border border-ink rounded-2xl p-6 text-center shadow-pop-sm">
-                  <p className="text-2xl mb-1">🪺</p>
-                  <p className="display font-bold text-[14px] text-ink">
-                    該当するスレッドがありません
-                  </p>
-                  <p className="text-[11px] text-ink-soft mt-1">
-                    フィルタを変えるか、最初の一投目を書いてみませんか?
-                  </p>
+            {activeFilters.length > 0 && (
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2.5 border-t border-ink/15 text-[14px]">
+                <span className="text-ink-soft">{visible.length}件</span>
+                {activeFilters.map((f) => (
                   <button
+                    key={f.key}
                     type="button"
-                    onClick={() =>
-                      requireLoginThen(
-                        () => router.push("/thread/new"),
-                        "/thread/new",
-                      )
-                    }
-                    className="mt-3 inline-block btn-primary text-[12px] py-2"
+                    onClick={() => setFilter(f.key, "")}
+                    aria-label={`${f.label}の条件を外す`}
+                    className="py-1 text-ink"
                   >
-                    スレッドを立てる
+                    {f.options.find((o) => o.v === filters[f.key])?.label}
+                    <span aria-hidden className="ml-1 text-ink-soft">
+                      ×
+                    </span>
                   </button>
-                </div>
+                ))}
+              </div>
+            )}
+
+            {tab === "new" && activeFilters.length === 0 && <DailyQuestion />}
+
+            {visible.length === 0 ? (
+              tab === "joined" && inTab.length === 0 ? (
+                <EmptyState
+                  title={
+                    isLoggedIn
+                      ? "参加中のスレッドはまだありません"
+                      : "ログインすると、参加中のスレッドが並びます"
+                  }
+                  body="投稿したり返信したりしたスレッドがここに集まり、新しい返信があると印が付きます。"
+                >
+                  {isLoggedIn ? (
+                    <button type="button" onClick={() => setTab("new")}>
+                      新着から探す
+                    </button>
+                  ) : (
+                    <Link href="/login?next=%2Fthreads">ログインする</Link>
+                  )}
+                </EmptyState>
               ) : (
-                visible.map((t) => (
-                  <div key={t.id} className="relative">
-                    {isAdmin && !UUID_RE.test(t.id) && (
-                      <DeleteSampleButton
-                        onClick={() => hideSample(`thread:${t.id}`)}
-                      />
-                    )}
-                  <Link
-                    href={`/thread?id=${t.id}`}
-                    className="block bg-cream border border-ink/20 hover:border-ink rounded-xl p-3.5 transition-colors"
-                  >
-                    {/* Top: anonymous byline = 国 · 職種 · 時間 */}
-                    <div className="flex items-center justify-between gap-3 mb-1.5">
-                      <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <div
-                          className={`w-7 h-7 rounded-full ${t.bg} ${t.text} font-bold flex items-center justify-center text-[10px] border border-ink/30 flex-shrink-0`}
-                        >
-                          {t.author}
-                        </div>
-                        <p className="text-[11px] text-ink-soft truncate">
-                          {[
-                            t.country
-                              ? LABELS.countries[t.country] ?? t.country
-                              : null,
-                            t.role ? LABELS.roles[t.role] ?? t.role : null,
-                          ]
-                            .filter(Boolean)
-                            .map((s, i, arr) => (
-                              <span key={i}>
-                                <span className="font-bold text-ink">{s}</span>
-                                {i < arr.length - 1 && (
-                                  <span className="text-ink-faint"> · </span>
-                                )}
-                              </span>
-                            ))}
-                          <span className="text-ink-faint"> · {t.posted}</span>
-                        </p>
-                      </div>
-                      <span className="text-[10px] text-ink-faint font-bold whitespace-nowrap">
-                        💬 {t.replies}
-                      </span>
-                    </div>
-
-                    <h3 className="display font-bold text-[15px] lg:text-[16px] text-ink leading-tight mb-1">
-                      {!UUID_RE.test(t.id) && (
-                        <span className="inline-block align-middle text-[9px] uppercase tracking-wider bg-ink/5 text-ink-soft px-1.5 py-0.5 rounded-full font-bold border border-ink/10 mr-1.5">
-                          サンプル
-                        </span>
-                      )}
-                      {t.title}
-                    </h3>
-                    <p className="text-[12px] text-ink-soft leading-relaxed line-clamp-2 mb-2">
-                      {t.body}
-                    </p>
-
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {t.country && (
-                        <Tag label={LABELS.countries[t.country] ?? t.country} />
-                      )}
-                      {t.industry && (
-                        <Tag
-                          label={LABELS.industries[t.industry] ?? t.industry}
-                        />
-                      )}
-                      {t.role && (
-                        <Tag label={LABELS.roles[t.role] ?? t.role} />
-                      )}
-                      <Tag
-                        label={LABELS.categories[t.category] ?? t.category}
-                        muted
-                      />
-                      <span className="text-[11px] text-ink-faint font-bold ml-auto">
-                        👍 {t.ups}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          if (!isLoggedIn) {
-                            router.push(
-                              `/login?next=${encodeURIComponent("/threads")}`,
-                            );
-                            return;
-                          }
-                          toggleVote(t.id, "up");
-                        }}
-                        className={`text-[11px] font-bold px-1.5 py-0.5 rounded ${voted[t.id] === "up" ? "text-jade-deep" : "text-ink-faint"}`}
-                      >
-                        ▲
-                      </button>
-                    </div>
-                  </Link>
-                  </div>
-                ))
-              )}
-            </section>
+                <EmptyState
+                  title="この条件のスレッドはまだありません"
+                  body={
+                    relax
+                      ? `「${relax.label}」の条件を外すと${relax.n}件見つかります。同じ疑問を持つ人のために、最初の質問を残すこともできます。`
+                      : "同じ疑問を持つ人のために、最初の質問を残してみませんか。"
+                  }
+                >
+                  {relax && (
+                    <button
+                      type="button"
+                      onClick={() => setFilter(relax.key, "")}
+                    >
+                      {relax.label}の条件を外す
+                    </button>
+                  )}
+                  <Link href="/thread/new">質問を書く</Link>
+                </EmptyState>
+              )
+            ) : (
+              <ul>
+                {visible.map((t) => (
+                  <ThreadRow
+                    key={t.id}
+                    t={t}
+                    {...readState(t)}
+                    onHide={isAdmin ? () => hideSample(t.id) : undefined}
+                  />
+                ))}
+              </ul>
+            )}
           </div>
 
-          {/* Side rail */}
-          <aside className="app-grid-side hidden lg:block space-y-3">
-            <div className="side-nav-card">
-              <p className="text-[10px] uppercase tracking-[0.24em] text-ink-faint font-bold mb-2">
-                よく使われるフィルタ
-              </p>
-              <div className="space-y-1.5 text-[12px]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCountry("sg");
-                    setIndustry("tech");
-                  }}
-                  className="w-full text-left font-bold text-ink flex items-center justify-between hover:text-blue transition-colors"
-                >
-                  <span>🇸🇬 SG × 💻 Tech</span>
-                  <span className="text-ink-faint">→</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setCountry("jp");
-                    setCategory("career");
-                  }}
-                  className="w-full text-left font-bold text-ink flex items-center justify-between hover:text-blue transition-colors"
-                >
-                  <span>🇯🇵 JP × 💼 キャリア</span>
-                  <span className="text-ink-faint">→</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setRole("pm");
-                  }}
-                  className="w-full text-left font-bold text-ink flex items-center justify-between hover:text-blue transition-colors"
-                >
-                  <span>📐 PM 全般</span>
-                  <span className="text-ink-faint">→</span>
-                </button>
-              </div>
+          <aside className="app-grid-side hidden lg:block pt-6 text-[15px]">
+            {communities.length > 0 && (
+              <>
+                <h2 className="font-bold text-ink mb-2">コミュニティ</h2>
+                <ul className="text-ink-soft space-y-1 mb-3">
+                  {communities.map((c) => (
+                    <li key={c.id}>{c.label}</li>
+                  ))}
+                </ul>
+              </>
+            )}
+            <button type="button" onClick={openApply} className="text-accent">
+              コミュニティを申請する
+            </button>
+            <div className="mt-8 pt-6 border-t border-ink/15 space-y-2">
+              <Link href="/check" className="block text-accent">
+                海外転職の準備度を1分で診断する
+              </Link>
+              <Link href="/salaries" className="block text-accent">
+                匿名の年収データを見る
+              </Link>
             </div>
           </aside>
         </div>
+
+        <p className="lg:hidden border-t border-ink/15 pt-5 text-[15px]">
+          <button type="button" onClick={openApply} className="text-accent">
+            コミュニティを申請する
+          </button>
+        </p>
       </main>
 
-      <button
-        type="button"
-        onClick={() =>
-          requireLoginThen(() => router.push("/thread/new"), "/thread/new")
-        }
-        className="fab"
-        aria-label="新しいスレッドを投稿"
-      >
-        <svg
-          width="26"
-          height="26"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.8"
-          strokeLinecap="round"
-        >
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-      </button>
-
+      <AppFooter />
       <BottomNavMobile active="threads" />
-
-      {/* Apply for new community */}
-      <div
-        className={`modal-overlay ${applyOpen ? "open" : ""}`}
-        onClick={() => setApplyOpen(false)}
+      <CommunityRequestSheet
+        open={applyOpen}
+        onClose={() => setApplyOpen(false)}
       />
-      <div className={`modal-sheet ${applyOpen ? "open" : ""}`}>
-        <div className="px-5 lg:px-7 pt-3 pb-6">
-          <div className="w-10 h-1 bg-ink/20 rounded-full mx-auto mb-4 lg:hidden" />
-          <div className="flex items-center justify-between mb-4">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.22em] text-ink-faint font-bold">
-                community request
-              </p>
-              <h3 className="display font-bold text-[20px] text-ink mt-1">
-                コミュニティを申請
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={() => setApplyOpen(false)}
-              aria-label="閉じる"
-              className="w-8 h-8 rounded-full bg-paper border border-ink flex items-center justify-center text-ink"
-            >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.5"
-              >
-                <path d="M18 6L6 18M6 6l12 12" />
-              </svg>
+    </>
+  );
+}
+
+function ThreadRow({
+  t,
+  unread,
+  newReplies,
+  onHide,
+}: {
+  t: Thread;
+  unread: boolean;
+  newReplies: number;
+  onHide?: () => void;
+}) {
+  const sample = !UUID_RE.test(t.id);
+  const meta = [
+    LABELS.countries[t.country] ?? t.country,
+    LABELS.roles[t.role] ?? t.role,
+    LABELS.categories[t.category] ?? t.category,
+    sample ? null : t.posted,
+  ].filter(Boolean);
+
+  return (
+    <li className="relative">
+      <Link href={`/thread?id=${t.id}`} className="thread-row">
+        <h2
+          className={`text-[17px] leading-[1.6] text-ink ${unread ? "font-bold" : ""}`}
+        >
+          {unread && <span className="unread-dot" role="img" aria-label="未読" />}
+          {t.title}
+        </h2>
+        <p className="text-[15px] leading-[1.7] text-ink-soft line-clamp-2 mt-1">
+          {t.body}
+        </p>
+        <p className="text-[13px] text-ink-soft mt-2 flex flex-wrap gap-x-3">
+          <span>{meta.join("・")}</span>
+          {sample ? (
+            <span>見本</span>
+          ) : (
+            <>
+              <span className={newReplies > 0 ? "text-accent font-bold" : ""}>
+                返信 {t.replies}
+                {newReplies > 0 && `（新着 ${newReplies}）`}
+              </span>
+              {t.ups > 0 && <span>参考になった {t.ups}</span>}
+            </>
+          )}
+        </p>
+      </Link>
+      {sample && onHide && <DeleteSampleButton onClick={onHide} />}
+    </li>
+  );
+}
+
+function CommunityRequestSheet({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const [kind, setKind] = useState("country");
+  const [name, setName] = useState("");
+  const [desc, setDesc] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+
+  function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    start(async () => {
+      const res = await requestCommunityAction({
+        kind,
+        name,
+        description: desc,
+      });
+      if (!res.ok) {
+        setError(res.error);
+        return;
+      }
+      setName("");
+      setDesc("");
+      onClose();
+      toast("申請を受け付けました。結果は通知でお知らせします");
+    });
+  }
+
+  return (
+    <>
+      <div className={`modal-overlay ${open ? "open" : ""}`} onClick={onClose} />
+      <div className={`modal-sheet ${open ? "open" : ""}`}>
+        <div className="px-5 lg:px-7 pt-4 pb-6">
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="font-bold text-[20px] text-ink">
+              コミュニティを申請
+            </h2>
+            <button type="button" onClick={onClose} className="p-2 text-ink-soft">
+              閉じる
             </button>
           </div>
-
-          <p className="text-[12px] text-ink-soft leading-relaxed mb-4">
-            コミュニティは運営側で確認のうえ開設します。すでに似た名前のコミュニティがある場合は統合をご案内することがあります。
+          <p className="text-[15px] text-ink-soft mb-5">
+            運営が確認して開設します。似た名前のコミュニティがある場合は、統合をご案内することがあります。
           </p>
-
-          <form onSubmit={submitCommunityRequest} className="space-y-3">
-            <div>
-              <label className="label">種別</label>
+          <form onSubmit={submit} className="space-y-4">
+            <label className="block">
+              <span className="label">種別</span>
               <select
                 className="filter-select"
-                value={applyKind}
-                onChange={(e) => setApplyKind(e.target.value)}
+                value={kind}
+                onChange={(e) => setKind(e.target.value)}
               >
-                <option value="country">🌏 国</option>
-                <option value="industry">🏢 業界</option>
-                <option value="role">👤 職種</option>
+                <option value="country">国</option>
+                <option value="industry">業界</option>
+                <option value="role">職種</option>
               </select>
-            </div>
-            <div>
-              <label className="label">名称 *</label>
+            </label>
+            <label className="block">
+              <span className="label">名称（必須）</span>
               <input
                 type="text"
                 required
+                maxLength={80}
                 className="field"
-                value={applyName}
-                onChange={(e) => setApplyName(e.target.value)}
-                placeholder="例: 🇮🇳 India / 🎮 GameDev / 🔬 Researcher"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="例: India、GameDev、Researcher"
               />
-            </div>
-            <div>
-              <label className="label">説明 (任意)</label>
+            </label>
+            <label className="block">
+              <span className="label">説明</span>
               <textarea
                 className="field"
                 rows={3}
-                value={applyDesc}
-                onChange={(e) => setApplyDesc(e.target.value)}
-                placeholder="どんな人が集まるコミュニティか、ひとことで。"
+                maxLength={500}
+                value={desc}
+                onChange={(e) => setDesc(e.target.value)}
+                placeholder="どんな人が集まる場所か、ひとことで"
               />
-            </div>
-            {applyError && (
-              <p className="text-[11px] font-bold text-red-600">{applyError}</p>
-            )}
-            {applySuccess && (
-              <p className="text-[11px] font-bold text-jade-deep">
-                ✓ 申請を受け付けました。運営から数日以内に連絡します。
-              </p>
-            )}
+            </label>
+            {error && <p className="text-[14px] form-error">{error}</p>}
             <button
               type="submit"
-              disabled={applyPending}
+              disabled={pending}
               className="btn-primary w-full disabled:opacity-50"
             >
-              {applyPending ? "送信中…" : "申請を送る"}
+              {pending ? "送信中…" : "申請を送る"}
             </button>
           </form>
         </div>
       </div>
     </>
-  );
-}
-
-function FilterSelect({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: ReadonlyArray<{ readonly v: string; readonly label: string }>;
-}) {
-  return (
-    <label className="block">
-      <span className="text-[9px] uppercase tracking-[0.2em] text-ink-faint font-bold block mb-1">
-        {label}
-      </span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`filter-select !py-2 !text-[12px] ${value ? "filled" : ""}`}
-      >
-        <option value="">すべて</option>
-        {options.map((o) => (
-          <option key={o.v} value={o.v}>
-            {o.label}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}
-
-function Tag({ label, muted }: { label: string; muted?: boolean }) {
-  return (
-    <span
-      className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
-        muted
-          ? "bg-paper text-ink-soft border-ink/15"
-          : "bg-blue-soft text-blue-deep border-blue/30"
-      }`}
-    >
-      {label}
-    </span>
   );
 }

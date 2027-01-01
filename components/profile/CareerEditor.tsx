@@ -79,7 +79,7 @@ export function Select({
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
-      className={`filter-select !py-2 !text-[13px] ${value ? "filled" : ""}`}
+      className={`filter-select !py-2 !text-[15px] ${value ? "filled" : ""}`}
     >
       {options.map((o) => (
         <option key={o.v} value={o.v}>
@@ -105,15 +105,15 @@ export function CareerEditorRow({
 }) {
   const endDisabled = step.current;
   return (
-    <div className="bg-cream border border-ink/15 rounded-2xl p-3 lg:p-4 space-y-3">
+    <div className="bg-cream border border-ink/15 rounded-xl p-3 lg:p-4 space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-[10px] uppercase tracking-[0.2em] text-ink-faint font-bold">
+        <p className="text-[12px] text-ink-faint font-bold">
           #{index}
         </p>
         <button
           type="button"
           onClick={onRemove}
-          className="text-[11px] text-plum font-bold"
+          className="text-[13px] text-plum font-bold"
         >
           削除
         </button>
@@ -183,7 +183,7 @@ export function CareerEditorRow({
           />
           <span className="text-center text-ink-faint font-bold">〜</span>
           {endDisabled ? (
-            <div className="col-span-2 text-center text-[12px] font-bold text-blue py-2 bg-blue-soft border border-blue/30 rounded-xl">
+            <div className="col-span-2 text-center text-[14px] font-bold text-blue py-2 bg-blue-soft border border-blue/30 rounded-xl">
               現在
             </div>
           ) : (
@@ -207,7 +207,7 @@ export function CareerEditorRow({
             </>
           )}
         </div>
-        <label className="flex items-center gap-2 mt-2 text-[12px] text-ink-soft cursor-pointer">
+        <label className="flex items-center gap-2 mt-2 text-[14px] text-ink-soft cursor-pointer">
           <input
             type="checkbox"
             checked={step.current}

@@ -15,7 +15,7 @@ export default function AppleIcon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#0055A4",
+          background: "#1A4D2E",
           position: "relative",
         }}
       >
@@ -25,7 +25,7 @@ export default function AppleIcon() {
             width: 104,
             height: 22,
             borderRadius: 11,
-            background: "#FAFAF7",
+            background: "#FFFFFF",
             transform: "rotate(45deg)",
           }}
         />
@@ -35,7 +35,7 @@ export default function AppleIcon() {
             width: 104,
             height: 22,
             borderRadius: 11,
-            background: "#FAFAF7",
+            background: "#FFFFFF",
             transform: "rotate(-45deg)",
           }}
         />

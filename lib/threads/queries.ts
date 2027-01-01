@@ -118,6 +118,33 @@ export async function fetchThreads(limit = 50): Promise<ThreadRow[]> {
   }
 }
 
+/** 自分が投稿または返信したスレッドの id(「参加中」タブ用)。 */
+export async function fetchJoinedThreadIds(userId: string): Promise<string[]> {
+  try {
+    const supabase = await createClient();
+    const [own, replied] = await Promise.all([
+      supabase.from("threads").select("id").eq("author_id", userId).limit(200),
+      supabase
+        .from("comments")
+        .select("thread_id")
+        .eq("author_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(500),
+    ]);
+    return Array.from(
+      new Set([
+        ...((own.data ?? []) as { id: string }[]).map((r) => r.id),
+        ...((replied.data ?? []) as { thread_id: string }[]).map(
+          (r) => r.thread_id,
+        ),
+      ]),
+    );
+  } catch (err) {
+    console.error("[threads] fetchJoinedThreadIds", err);
+    return [];
+  }
+}
+
 /** Single thread by UUID. Returns null when not found or DB missing. */
 export async function fetchThreadById(id: string): Promise<ThreadRow | null> {
   try {
@@ -270,7 +297,7 @@ function bylineLabel(
   const role =
     labelFrom(ROLE_OPTS, author?.role) ?? labelFrom(ROLE_OPTS, threadRole);
   const parts = [country, industry, role].filter(Boolean) as string[];
-  if (parts.length > 0) return parts.join(" · ");
+  if (parts.length > 0) return parts.join("・");
   return author?.display_name?.trim() || "メンバー";
 }
 
@@ -293,6 +320,7 @@ export function adaptThreadRow(row: ThreadRow): SampleThread {
     text: chip.text,
     location: row.country ?? "",
     posted: relativeJa(row.created_at),
+    createdAt: row.created_at,
     country: row.country ?? "",
     industry: row.industry ?? "",
     role: row.role ?? "",
@@ -374,6 +402,7 @@ export type DisplayComment = {
   text: string;
   badge: string | null;
   posted: string;
+  createdAt: string;
   body: string;
   ups: number;
   downs: number;
@@ -394,6 +423,7 @@ export function adaptCommentRow(row: CommentRow): DisplayComment {
     text: chip.text,
     badge: null,
     posted: relativeJa(row.created_at),
+    createdAt: row.created_at,
     body: row.body,
     ups: row.ups_count,
     downs: row.downs_count,

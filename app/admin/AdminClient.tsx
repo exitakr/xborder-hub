@@ -41,9 +41,9 @@ type CommunityItem = {
 };
 
 const KIND_LABEL: Record<CommunityKind, string> = {
-  country: "🌏 国",
-  industry: "🏢 業界",
-  role: "👤 職種",
+  country: "国",
+  industry: "業界",
+  role: "職種",
 };
 
 type TabId =
@@ -65,11 +65,11 @@ const TABS: { id: TabId; label: string }[] = [
 
 /** Metric definitions for the KPI small multiples — fixed hue per entity. */
 const KPI_SERIES: { key: keyof Omit<DailyMetric, "day">; label: string; color: string }[] = [
-  { key: "signups", label: "新規登録", color: "#0055A4" },
-  { key: "comp_posts", label: "年収データ投稿", color: "#1FA89E" },
-  { key: "threads", label: "スレッド投稿", color: "#6B4F8E" },
+  { key: "signups", label: "新規登録", color: "#1A4D2E" },
+  { key: "comp_posts", label: "年収データ投稿", color: "#1A4D2E" },
+  { key: "threads", label: "スレッド投稿", color: "#5F6361" },
   { key: "comments", label: "コメント", color: "#E89943" },
-  { key: "cc_requests", label: "Coffee Chat 申請", color: "#0055A4" },
+  { key: "cc_requests", label: "Coffee Chat 申請", color: "#1A4D2E" },
 ];
 
 function KpiChart({
@@ -88,10 +88,10 @@ function KpiChart({
   const total7 = values.slice(-7).reduce((a, b) => a + b, 0);
   const prev7 = values.slice(-14, -7).reduce((a, b) => a + b, 0);
   return (
-    <div className="bg-paper border border-ink/10 rounded-2xl p-3">
+    <div className="bg-paper border border-ink/10 rounded-xl p-3">
       <div className="flex items-baseline justify-between mb-2">
-        <p className="text-[11px] font-bold text-ink">{label}</p>
-        <p className="text-[10px] text-ink-faint font-bold">
+        <p className="text-[13px] font-bold text-ink">{label}</p>
+        <p className="text-[12px] text-ink-faint font-bold">
           直近7日 {total7}
           {prev7 > 0 && (
             <span className={total7 >= prev7 ? "text-jade-deep" : "text-plum"}>
@@ -236,9 +236,6 @@ export function AdminClient({
       <main className="container-app py-5 lg:py-6 relative z-10 pb-24 lg:pb-6">
         <div className="max-w-5xl mx-auto space-y-5">
           <section>
-            <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
-              🛠 admin console
-            </p>
             <h1 className="display font-bold text-[22px] sm:text-[26px] leading-tight tracking-tight text-ink mt-0.5">
               管理コンソール
             </h1>
@@ -251,7 +248,7 @@ export function AdminClient({
                 key={t.id}
                 type="button"
                 onClick={() => setTab(t.id)}
-                className={`px-3 py-1.5 rounded-lg text-[12px] font-bold whitespace-nowrap transition-colors ${
+                className={`px-3 py-1.5 rounded-lg text-[14px] font-bold whitespace-nowrap transition-colors ${
                   tab === t.id ? "bg-ink text-cream" : "text-ink-soft"
                 }`}
               >
@@ -261,7 +258,7 @@ export function AdminClient({
           </div>
 
           {error && (
-            <p className="text-[12px] font-bold text-red-600">{error}</p>
+            <p className="text-[14px] font-bold form-error">{error}</p>
           )}
 
           {/* ===== OVERVIEW ===== */}
@@ -282,12 +279,12 @@ export function AdminClient({
               ).map(([label, value]) => (
                 <div
                   key={label}
-                  className="bg-paper border border-ink rounded-2xl p-3 text-center shadow-pop-sm"
+                  className="bg-paper border border-ink/15 rounded-xl p-3 text-center"
                 >
                   <p className="display font-bold text-[22px] text-ink">
                     {value ?? "—"}
                   </p>
-                  <p className="text-[10px] uppercase tracking-wider text-ink-faint font-bold">
+                  <p className="text-[12px] text-ink-faint font-bold">
                     {label}
                   </p>
                 </div>
@@ -299,7 +296,7 @@ export function AdminClient({
           {tab === "kpi" && (
             <section className="space-y-4">
               <div className="flex items-center justify-between gap-3 flex-wrap">
-                <p className="text-[12px] text-ink-soft font-bold">
+                <p className="text-[14px] text-ink-soft font-bold">
                   日次推移(直近30日)— 累計データ数: 年収{" "}
                   {stats.salaries ?? "—"} 件 / 会員 {stats.members ?? "—"} 人
                 </p>
@@ -307,14 +304,14 @@ export function AdminClient({
                   type="button"
                   onClick={exportCsv}
                   disabled={exporting}
-                  className="px-3 py-1.5 bg-ink text-cream rounded-full font-bold text-[11px] disabled:opacity-50"
+                  className="px-3 py-1.5 bg-ink text-cream rounded-full font-bold text-[13px] disabled:opacity-50"
                 >
-                  {exporting ? "生成中…" : "⬇ 匿名化CSVエクスポート(DD用)"}
+                  {exporting ? "生成中…" : "匿名化CSVエクスポート(DD用)"}
                 </button>
               </div>
 
               {dailyMetrics.length === 0 ? (
-                <p className="text-[12px] text-ink-faint">
+                <p className="text-[14px] text-ink-faint">
                   KPI データがありません(migration 0015 を実行してください)。
                 </p>
               ) : (
@@ -332,10 +329,10 @@ export function AdminClient({
                   </div>
 
                   {/* Numeric table — last 14 days (accessibility relief) */}
-                  <div className="overflow-x-auto border border-ink/10 rounded-2xl">
-                    <table className="w-full text-[11px] min-w-[560px]">
+                  <div className="overflow-x-auto border border-ink/10 rounded-xl">
+                    <table className="w-full text-[13px] min-w-[560px]">
                       <thead>
-                        <tr className="bg-paper text-ink-soft text-[10px] uppercase tracking-wider">
+                        <tr className="bg-paper text-ink-soft text-[12px] ">
                           <th className="text-left font-bold p-2">日付</th>
                           {KPI_SERIES.map((s) => (
                             <th key={s.key} className="text-right font-bold p-2">
@@ -378,14 +375,14 @@ export function AdminClient({
                 placeholder="メール / 表示名で検索"
                 className="field w-full"
               />
-              <p className="text-[11px] text-ink-faint font-bold">
+              <p className="text-[13px] text-ink-faint font-bold">
                 {shownMembers.length} 件表示
                 {members.length >= 200 && "(最新200件)"}
               </p>
-              <div className="overflow-x-auto border border-ink/10 rounded-2xl">
-                <table className="w-full text-[12px] min-w-[720px]">
+              <div className="overflow-x-auto border border-ink/10 rounded-xl">
+                <table className="w-full text-[14px] min-w-[720px]">
                   <thead>
-                    <tr className="bg-paper text-ink-soft text-[10px] uppercase tracking-wider">
+                    <tr className="bg-paper text-ink-soft text-[12px] ">
                       <th className="text-left font-bold p-2">表示名</th>
                       <th className="text-left font-bold p-2">メール</th>
                       <th className="text-left font-bold p-2">登録日</th>
@@ -403,12 +400,12 @@ export function AdminClient({
                             <span className="text-ink-faint">未設定</span>
                           )}
                           {m.is_admin && (
-                            <span className="ml-1 text-[9px] bg-mustard text-ink px-1.5 py-0.5 rounded-full font-bold">
+                            <span className="ml-1 text-[12px] bg-mustard text-ink px-1.5 py-0.5 rounded-full font-bold">
                               管理
                             </span>
                           )}
                           {!m.onboarded_at && (
-                            <span className="ml-1 text-[9px] bg-ink/10 text-ink-faint px-1.5 py-0.5 rounded-full font-bold">
+                            <span className="ml-1 text-[12px] bg-ink/10 text-ink-faint px-1.5 py-0.5 rounded-full font-bold">
                               未完了
                             </span>
                           )}
@@ -466,12 +463,12 @@ export function AdminClient({
                       <div className="min-w-0 flex-1">
                         <Link
                           href={`/thread?id=${t.id}`}
-                          className="font-bold text-[13px] text-ink hover:underline truncate block"
+                          className="font-bold text-[15px] text-ink hover:underline truncate block"
                         >
                           {t.title}
                         </Link>
-                        <p className="text-[10px] text-ink-faint">
-                          {t.author_name} · {fmtDate(t.created_at)} · 💬{" "}
+                        <p className="text-[12px] text-ink-faint">
+                          {t.author_name} · {fmtDate(t.created_at)} · {" "}
                           {t.comment_count}
                         </p>
                       </div>
@@ -485,14 +482,14 @@ export function AdminClient({
                             adminDeleteThread({ threadId: t.id }),
                           );
                         }}
-                        className="px-2.5 py-1 bg-cream border border-red-300 text-red-600 rounded-full font-bold text-[11px] disabled:opacity-50 whitespace-nowrap"
+                        className="px-2.5 py-1 bg-cream border border-red-300 form-error rounded-full font-bold text-[13px] disabled:opacity-50 whitespace-nowrap"
                       >
                         削除
                       </button>
                     </div>
                   ))}
                   {threads.length === 0 && (
-                    <p className="text-[12px] text-ink-faint">
+                    <p className="text-[14px] text-ink-faint">
                       スレッドがありません。
                     </p>
                   )}
@@ -510,8 +507,8 @@ export function AdminClient({
                       className="flex items-center gap-3 bg-cream border border-ink/10 rounded-xl px-3 py-2"
                     >
                       <div className="min-w-0 flex-1">
-                        <p className="text-[12px] text-ink truncate">{c.body}</p>
-                        <p className="text-[10px] text-ink-faint">
+                        <p className="text-[14px] text-ink truncate">{c.body}</p>
+                        <p className="text-[12px] text-ink-faint">
                           {c.author_name} ·{" "}
                           <Link
                             href={`/thread?id=${c.thread_id}`}
@@ -531,14 +528,14 @@ export function AdminClient({
                             adminDeleteComment({ commentId: c.id }),
                           );
                         }}
-                        className="px-2.5 py-1 bg-cream border border-red-300 text-red-600 rounded-full font-bold text-[11px] disabled:opacity-50 whitespace-nowrap"
+                        className="px-2.5 py-1 bg-cream border border-red-300 form-error rounded-full font-bold text-[13px] disabled:opacity-50 whitespace-nowrap"
                       >
                         削除
                       </button>
                     </div>
                   ))}
                   {comments.length === 0 && (
-                    <p className="text-[12px] text-ink-faint">
+                    <p className="text-[14px] text-ink-faint">
                       コメントがありません。
                     </p>
                   )}
@@ -551,7 +548,7 @@ export function AdminClient({
           {tab === "contact" && (
             <section className="space-y-2">
               {contact.length === 0 ? (
-                <p className="text-[12px] text-ink-faint">
+                <p className="text-[14px] text-ink-faint">
                   お問い合わせはありません。
                 </p>
               ) : (
@@ -561,7 +558,7 @@ export function AdminClient({
                     className="bg-cream border border-ink/10 rounded-xl p-3"
                   >
                     <div className="flex items-center justify-between gap-3 mb-1">
-                      <p className="font-bold text-[13px] text-ink">
+                      <p className="font-bold text-[15px] text-ink">
                         {c.subject}
                       </p>
                       <select
@@ -578,18 +575,18 @@ export function AdminClient({
                             }),
                           )
                         }
-                        className="filter-select !w-auto !py-1 !text-[11px]"
+                        className="filter-select !w-auto !py-1 !text-[13px]"
                       >
                         <option value="new">未対応</option>
                         <option value="in_progress">対応中</option>
                         <option value="resolved">完了</option>
                       </select>
                     </div>
-                    <p className="text-[11px] text-ink-soft mb-1">
+                    <p className="text-[13px] text-ink-soft mb-1">
                       {c.name ? `${c.name} · ` : ""}
                       {c.email} · {c.category} · {fmtDate(c.created_at)}
                     </p>
-                    <p className="text-[12px] text-ink-soft leading-relaxed border-t border-dashed border-ink/15 pt-2 mt-1 whitespace-pre-wrap">
+                    <p className="text-[14px] text-ink-soft leading-relaxed border-t border-ink/15 pt-2 mt-1 whitespace-pre-wrap">
                       {c.body}
                     </p>
                   </div>
@@ -606,7 +603,7 @@ export function AdminClient({
                   コミュニティ申請(未対応 {pending.length} 件)
                 </h2>
                 {pending.length === 0 ? (
-                  <p className="text-[12px] text-ink-faint">
+                  <p className="text-[14px] text-ink-faint">
                     未対応の申請はありません。
                   </p>
                 ) : (
@@ -614,25 +611,25 @@ export function AdminClient({
                     {pending.map((r) => (
                       <div
                         key={r.id}
-                        className="bg-cream border border-ink rounded-2xl p-4 shadow-pop-sm"
+                        className="bg-cream border border-ink/15 rounded-xl p-4"
                       >
                         <div className="flex items-center justify-between gap-3 mb-1">
-                          <p className="font-bold text-[14px] text-ink">
+                          <p className="font-bold text-[16px] text-ink">
                             {KIND_LABEL[r.kind]} · {r.name}
                           </p>
-                          <p className="text-[10px] text-ink-faint whitespace-nowrap">
+                          <p className="text-[12px] text-ink-faint whitespace-nowrap">
                             {fmtDate(r.createdAt)}
                           </p>
                         </div>
-                        <p className="text-[11px] text-ink-soft mb-1">
+                        <p className="text-[13px] text-ink-soft mb-1">
                           申請者: {r.requesterName}
                         </p>
                         {r.description && (
-                          <p className="text-[12px] text-ink-soft leading-relaxed border-t border-dashed border-ink/20 pt-2 mt-2">
+                          <p className="text-[14px] text-ink-soft leading-relaxed border-t border-ink/20 pt-2 mt-2">
                             {r.description}
                           </p>
                         )}
-                        <div className="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-dashed border-ink/20">
+                        <div className="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-ink/20">
                           <button
                             type="button"
                             disabled={busy === r.id}
@@ -641,7 +638,7 @@ export function AdminClient({
                                 rejectCommunityRequest({ requestId: r.id }),
                               )
                             }
-                            className="px-3 py-1.5 bg-cream border border-ink/15 text-ink rounded-full font-bold text-[11px] disabled:opacity-50"
+                            className="px-3 py-1.5 bg-cream border border-ink/15 text-ink rounded-full font-bold text-[13px] disabled:opacity-50"
                           >
                             却下
                           </button>
@@ -658,7 +655,7 @@ export function AdminClient({
                                 }),
                               )
                             }
-                            className="px-3 py-1.5 bg-jade-deep text-cream rounded-full font-bold text-[11px] disabled:opacity-50"
+                            className="px-3 py-1.5 bg-jade-deep text-cream rounded-full font-bold text-[13px] disabled:opacity-50"
                           >
                             ✓ 承認して開設
                           </button>
@@ -674,7 +671,7 @@ export function AdminClient({
                   コミュニティ ({communities.length})
                 </h2>
                 {communities.length === 0 ? (
-                  <p className="text-[12px] text-ink-faint">
+                  <p className="text-[14px] text-ink-faint">
                     コミュニティがまだありません。
                   </p>
                 ) : (
@@ -685,15 +682,15 @@ export function AdminClient({
                         className="bg-cream border border-ink/20 rounded-xl p-3 flex items-center justify-between gap-2"
                       >
                         <div className="min-w-0">
-                          <p className="font-bold text-[12px] text-ink truncate">
+                          <p className="font-bold text-[14px] text-ink truncate">
                             {c.label}
                           </p>
-                          <p className="text-[10px] text-ink-faint">
+                          <p className="text-[12px] text-ink-faint">
                             {KIND_LABEL[c.kind]} · {c.membersCount} 人
                           </p>
                         </div>
                         <span
-                          className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
+                          className={`text-[12px] font-bold px-2 py-0.5 rounded-full ${
                             c.active
                               ? "bg-jade text-ink"
                               : "bg-ink/10 text-ink-faint"
@@ -718,7 +715,7 @@ export function AdminClient({
                         key={r.id}
                         className="flex items-center justify-between gap-3 bg-cream border border-ink/10 rounded-xl px-3 py-2"
                       >
-                        <p className="text-[12px] text-ink truncate">
+                        <p className="text-[14px] text-ink truncate">
                           {KIND_LABEL[r.kind]} · {r.name}
                         </p>
                         <span
@@ -738,7 +735,7 @@ export function AdminClient({
             </div>
           )}
 
-          <p className="text-[11px] text-ink-faint leading-relaxed pt-2">
+          <p className="text-[13px] text-ink-faint leading-relaxed pt-2">
             ※ このページは profiles.is_admin = true のアカウントのみ表示されます。
           </p>
         </div>

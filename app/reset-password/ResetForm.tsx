@@ -21,32 +21,22 @@ export function ResetForm() {
           <div className="display font-bold text-[15px] leading-none tracking-tight text-ink">
             X Border Hub
           </div>
-          <div className="text-[9px] uppercase tracking-[0.22em] text-ink-faint mt-0.5">
-            Global Career Path
-          </div>
         </div>
       </Link>
 
-      <div className="auth-card flex-1">
+      <div className="auth-card">
         <div className="mb-6">
-          <p className="text-[10px] uppercase tracking-[0.24em] text-blue font-bold mb-2">
-            SET NEW PASSWORD
-          </p>
-          <h1 className="display font-bold text-[26px] lg:text-[32px] leading-tight text-ink">
-            新しいパスワードを
-            <br />
-            <span className="serif-it text-[30px] lg:text-[36px] u-blue">
-              設定する
-            </span>
+          <h1 className="font-bold text-[22px] text-ink">
+            新しいパスワードを設定
           </h1>
-          <p className="text-[13px] text-ink-soft mt-3 leading-relaxed">
+          <p className="text-[15px] text-ink-soft mt-3 leading-relaxed">
             8 文字以上のパスワードを設定してください。設定後は自動的にログインします。
           </p>
         </div>
 
         {state.error && (
-          <div className="mb-4 bg-paper border border-ink/15 rounded-xl p-3 text-[12px] text-ink leading-relaxed">
-            ⚠ {state.error}
+          <div className="mb-4 bg-paper border border-ink/15 rounded-xl p-3 text-[14px] text-ink leading-relaxed">
+            {state.error}
           </div>
         )}
 
@@ -93,9 +83,6 @@ export function ResetForm() {
         </form>
       </div>
 
-      <p className="serif-it text-[14px] text-ink-faint mt-10 text-center">
-        crossing borders, one career at a time.
-      </p>
     </main>
   );
 }

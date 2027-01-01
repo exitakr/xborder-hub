@@ -18,7 +18,7 @@ import {
 import { track } from "@/lib/analytics/track";
 import { completeOnboarding } from "./actions";
 
-const STEPS = ["お名前", "あなたの移動", "仕事", "歩んできた軌跡"] as const;
+const STEPS = ["名前", "移動", "仕事", "経歴"] as const;
 const CAREER_STEP = 3;
 
 export function WelcomeClient({ next }: { next?: string }) {
@@ -134,7 +134,7 @@ export function WelcomeClient({ next }: { next?: string }) {
           </div>
         </div>
 
-        <div className="bg-paper border border-ink rounded-3xl p-6 lg:p-8 shadow-pop">
+        <div className="pt-2">
           {/* Progress */}
           <div className="flex items-center gap-1.5 mb-6">
             {STEPS.map((label, i) => (
@@ -143,7 +143,7 @@ export function WelcomeClient({ next }: { next?: string }) {
                   className={`h-1 rounded-full ${i <= step ? "bg-blue" : "bg-ink/10"}`}
                 />
                 <p
-                  className={`text-[9px] uppercase tracking-wider font-bold mt-1.5 ${
+                  className={`text-[12px] font-bold mt-1.5 ${
                     i <= step ? "text-blue" : "text-ink-faint"
                   }`}
                 >
@@ -160,7 +160,7 @@ export function WelcomeClient({ next }: { next?: string }) {
                 <br />
                 お名前を教えてください
               </h1>
-              <p className="text-[12px] text-ink-soft mt-2 leading-relaxed">
+              <p className="text-[14px] text-ink-soft mt-2 leading-relaxed">
                 スレッドやコメントに表示される名前です。本名でもニックネームでも構いません。
               </p>
               <div className="mt-5">
@@ -186,7 +186,7 @@ export function WelcomeClient({ next }: { next?: string }) {
               <h1 className="display font-bold text-[22px] text-ink leading-tight">
                 あなたの移動を教えてください
               </h1>
-              <p className="text-[12px] text-ink-soft mt-2 leading-relaxed">
+              <p className="text-[14px] text-ink-soft mt-2 leading-relaxed">
                 どこからどこへ。まだ移動前なら、行きたい国を選んでください(任意)。
               </p>
               <div className="mt-5 space-y-4">
@@ -251,7 +251,7 @@ export function WelcomeClient({ next }: { next?: string }) {
               <h1 className="display font-bold text-[22px] text-ink leading-tight">
                 仕事について
               </h1>
-              <p className="text-[12px] text-ink-soft mt-2 leading-relaxed">
+              <p className="text-[14px] text-ink-soft mt-2 leading-relaxed">
                 同じ業界・職種の人とつながりやすくなります(任意)。
               </p>
               <div className="mt-5 space-y-4">
@@ -283,7 +283,7 @@ export function WelcomeClient({ next }: { next?: string }) {
                     ))}
                   </select>
                 </div>
-                <label className="flex items-start gap-3 bg-cream border border-ink/15 rounded-2xl p-3.5 cursor-pointer">
+                <label className="flex items-start gap-3 bg-cream border border-ink/15 rounded-xl p-3.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={allowCc}
@@ -291,10 +291,10 @@ export function WelcomeClient({ next }: { next?: string }) {
                     className="mt-0.5"
                   />
                   <span>
-                    <span className="block text-[13px] font-bold text-ink">
-                      ☕ Coffee Chat を受け付ける
+                    <span className="block text-[15px] font-bold text-ink">
+                      Coffee Chat を受け付ける
                     </span>
-                    <span className="block text-[11px] text-ink-soft mt-0.5 leading-relaxed">
+                    <span className="block text-[13px] text-ink-soft mt-0.5 leading-relaxed">
                       あなたの経験を聞きたい人からの申請を受け取ります。いつでもマイページで変更できます。
                     </span>
                   </span>
@@ -308,7 +308,7 @@ export function WelcomeClient({ next }: { next?: string }) {
               <h1 className="display font-bold text-[22px] text-ink leading-tight">
                 歩んできた軌跡
               </h1>
-              <p className="text-[12px] text-ink-soft mt-2 leading-relaxed">
+              <p className="text-[14px] text-ink-soft mt-2 leading-relaxed">
                 あなたのキャリアの変遷を残してください。経歴があると、同じ道を
                 歩む人にあなたが見つけてもらえます。
                 <span className="text-ink font-bold">
@@ -328,12 +328,12 @@ export function WelcomeClient({ next }: { next?: string }) {
                 <button
                   type="button"
                   onClick={addRow}
-                  className="w-full py-2.5 border border-dashed border-ink/30 rounded-2xl text-[12px] font-bold text-ink-soft hover:border-ink hover:text-ink transition-colors"
+                  className="w-full py-2.5 border border-ink/30 rounded-xl text-[14px] font-bold text-ink-soft hover:border-ink/40 hover:text-ink transition-colors"
                 >
                   + 経歴を追加
                 </button>
                 {!canFinish && (
-                  <p className="text-[11px] text-ink-faint">
+                  <p className="text-[13px] text-ink-faint">
                     ※ 企業名・国・職種・開始年を入力すると「はじめる」が押せます。
                   </p>
                 )}
@@ -342,7 +342,7 @@ export function WelcomeClient({ next }: { next?: string }) {
           )}
 
           {error && (
-            <p className="text-[11px] font-bold text-red-600 mt-4">{error}</p>
+            <p className="text-[13px] font-bold form-error mt-4">{error}</p>
           )}
 
           <div className="flex items-center justify-between mt-7">
@@ -350,7 +350,7 @@ export function WelcomeClient({ next }: { next?: string }) {
               <button
                 type="button"
                 onClick={() => setStep((s) => s - 1)}
-                className="px-4 py-2.5 text-[12px] font-bold text-ink-soft"
+                className="px-4 py-2.5 text-[14px] font-bold text-ink-soft"
               >
                 ← 戻る
               </button>
@@ -373,13 +373,13 @@ export function WelcomeClient({ next }: { next?: string }) {
                 onClick={finish}
                 className={`btn-primary px-8 ${pending || !canFinish ? "opacity-40 cursor-not-allowed" : ""}`}
               >
-                {pending ? "保存中…" : "はじめる 🎉"}
+                {pending ? "保存中…" : "はじめる "}
               </button>
             )}
           </div>
         </div>
 
-        <p className="text-[11px] text-ink-faint text-center mt-4">
+        <p className="text-[13px] text-ink-faint text-center mt-4">
           入力した内容はあとからマイページでいつでも変更・追記できます。
         </p>
       </div>
