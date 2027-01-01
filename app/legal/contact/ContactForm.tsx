@@ -16,7 +16,7 @@ export function ContactForm({
 
   if (state.ok) {
     return (
-      <div className="bg-jade/15 border border-jade rounded-2xl p-5">
+      <div className="bg-jade/15 border border-jade rounded-xl p-5">
         <p className="display font-bold text-[16px] text-ink mb-1">
           ✓ 送信しました
         </p>
@@ -120,12 +120,12 @@ export function ContactForm({
           className="field"
           placeholder="できるだけ具体的に記載いただけると、スムーズに対応できます。"
         />
-        <p className="text-[10px] text-ink-faint mt-1">10〜4000 文字</p>
+        <p className="text-[12px] text-ink-faint mt-1">10〜4000 文字</p>
       </div>
 
       {state.error && (
-        <div className="bg-paper border border-ink rounded-xl p-3 text-[12px] text-ink leading-relaxed">
-          ⚠ {state.error}
+        <div className="bg-paper border border-ink/15 rounded-xl p-3 text-[14px] text-ink leading-relaxed">
+          {state.error}
         </div>
       )}
 
@@ -137,7 +137,7 @@ export function ContactForm({
         {pending ? "送信中…" : "送信する"}
       </button>
 
-      <p className="text-[10px] text-ink-faint leading-relaxed">
+      <p className="text-[12px] text-ink-faint leading-relaxed">
         送信内容は運営者のみが閲覧します。返信メールが届かない場合は
         迷惑メールフォルダもご確認ください。
       </p>

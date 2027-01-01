@@ -331,11 +331,11 @@ export function MyPageClient({
           <div className="app-grid-main space-y-8">
             {/* IDENTITY — single edit button at the top covers EVERYTHING */}
             <section className="rise">
-              <div className="bg-paper border border-ink/10 rounded-3xl p-5 lg:p-7 shadow-pop relative overflow-hidden">
+              <div className="pb-2">
                 <div className="relative">
                   <div className="flex items-start justify-between mb-4">
                     <div className="flex items-start gap-4">
-                      <div className="w-20 h-20 lg:w-24 lg:h-24 rounded-2xl bg-blue text-cream font-bold flex items-center justify-center text-2xl lg:text-3xl border border-ink/15 shadow-pop-sm display">
+                      <div className="flex-shrink-0 w-16 h-16 rounded-xl bg-blue text-cream font-bold flex items-center justify-center text-xl border border-ink/15 display">
                         {initials(profile.name, 3)}
                       </div>
                       <div>
@@ -348,21 +348,21 @@ export function MyPageClient({
                           )}
                         </div>
                         {profile.name ? (
-                          <p className="text-[12px] lg:text-[14px] text-ink-soft mt-1 font-semibold">
+                          <p className="text-[14px] lg:text-[16px] text-ink-soft mt-1 font-semibold">
                             {profile.age ? `${profile.age}歳 · ` : ""}
                             {(profile.city || profile.country) &&
                               `在 ${profile.city || profile.country} `}
                             {profile.tenure}
                           </p>
                         ) : (
-                          <p className="text-[12px] text-ink-soft mt-1">
+                          <p className="text-[14px] text-ink-soft mt-1">
                             「編集」から名前・経歴・年収などをまとめて登録できます。
                           </p>
                         )}
                         <div className="flex items-center gap-2 mt-2 flex-wrap">
                           {profile.ccAvailable && (
-                            <span className="text-[10px] uppercase tracking-wider bg-jade/20 text-jade-deep px-2 py-0.5 rounded-full border border-jade/40 font-bold">
-                              ⚡ 相談可
+                            <span className="text-[12px] bg-jade/20 text-jade-deep px-2 py-0.5 rounded-full border border-jade/40 font-bold">
+                              相談可
                             </span>
                           )}
                         </div>
@@ -371,22 +371,22 @@ export function MyPageClient({
                     <button
                       type="button"
                       onClick={openEdit}
-                      className="text-[11px] font-bold text-cream bg-ink px-3 py-1.5 rounded-full whitespace-nowrap shadow-pop-sm"
+                      className="text-[13px] font-bold text-cream bg-ink px-3 py-1.5 rounded-full whitespace-nowrap"
                     >
-                      ✎ 編集
+                      編集
                     </button>
                   </div>
 
                   {profile.bio && (
-                    <p className="serif-it text-[14px] lg:text-[16px] text-ink leading-relaxed mt-4 whitespace-pre-line">
+                    <p className="text-[16px] lg:text-[16px] text-ink leading-relaxed mt-4 whitespace-pre-line">
                       &quot;{profile.bio}&quot;
                     </p>
                   )}
 
                   {/* Current professional snapshot */}
-                  <div className="mt-5 pt-4 border-t border-dashed border-ink/15">
-                    <p className="text-[9px] uppercase tracking-wider text-ink-faint mb-2 font-bold">
-                      💼 現在のポジション
+                  <div className="mt-5 pt-4 border-t border-ink/15">
+                    <p className="text-[12px] text-ink-faint mb-2 font-bold">
+                      現在のポジション
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {profile.industry && (
@@ -396,10 +396,10 @@ export function MyPageClient({
                         <Chip>{labelOf(ROLE_OPTS, profile.role)}</Chip>
                       )}
                       {profile.visa && (
-                        <Chip>🛂 {labelOf(VISA_OPTS, profile.visa)}</Chip>
+                        <Chip>{labelOf(VISA_OPTS, profile.visa)}</Chip>
                       )}
                       {profile.salary && (
-                        <Chip>💴 {labelOf(JPY_SALARY_OPTS, profile.salary)}</Chip>
+                        <Chip>{labelOf(JPY_SALARY_OPTS, profile.salary)}</Chip>
                       )}
                     </div>
                   </div>
@@ -407,9 +407,9 @@ export function MyPageClient({
                   {/* Skills */}
                   {(profile.techSkills.length > 0 ||
                     profile.businessSkills.length > 0) && (
-                    <div className="mt-4 pt-4 border-t border-dashed border-ink/15">
-                      <p className="text-[9px] uppercase tracking-wider text-ink-faint mb-2 font-bold">
-                        🧠 スキル
+                    <div className="mt-4 pt-4 border-t border-ink/15">
+                      <p className="text-[12px] text-ink-faint mb-2 font-bold">
+                        スキル
                       </p>
                       <div className="flex flex-wrap gap-1.5">
                         {[...profile.techSkills, ...profile.businessSkills].map(
@@ -424,9 +424,9 @@ export function MyPageClient({
                   )}
 
                   {/* Goals (next career step) */}
-                  <div className="mt-4 pt-4 border-t border-dashed border-ink/15">
-                    <p className="text-[9px] uppercase tracking-wider text-ink-faint mb-2 font-bold">
-                      🎯 次に目指す
+                  <div className="mt-4 pt-4 border-t border-ink/15">
+                    <p className="text-[12px] text-ink-faint mb-2 font-bold">
+                      次に目指す
                     </p>
                     {profile.goalCountry ||
                     profile.goalIndustry ||
@@ -446,33 +446,31 @@ export function MyPageClient({
                         )}
                         {profile.goalSalary && (
                           <Chip>
-                            💴 {labelOf(JPY_SALARY_OPTS, profile.goalSalary)}
+                            {labelOf(JPY_SALARY_OPTS, profile.goalSalary)}
                           </Chip>
                         )}
                       </div>
                     ) : (
-                      <span className="text-[11px] text-ink-faint">
+                      <span className="text-[13px] text-ink-faint">
                         まだ未設定 — 「編集」から追加できます
                       </span>
                     )}
                   </div>
 
                   {/* Coffee Chat topic preview */}
-                  <div className="mt-4 pt-4 border-t border-dashed border-ink/15">
-                    <p className="text-[9px] uppercase tracking-wider text-ink-faint mb-2 font-bold">
-                      ☕ Coffee Chat
-                    </p>
+                  <div className="mt-4 pt-4 border-t border-ink/15">
+                    <p className="text-[13px] mb-1 opacity-75">Coffee Chat</p>
                     <span
-                      className={`inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-full border ${
+                      className={`inline-flex items-center gap-1 text-[13px] font-bold px-2 py-0.5 rounded-full border ${
                         profile.ccAvailable
                           ? "bg-jade/20 text-jade-deep border-jade/40"
                           : "bg-paper text-ink-soft border-ink/15"
                       }`}
                     >
-                      {profile.ccAvailable ? "⚡ 相談受付中" : "🔒 現在は受付停止"}
+                      {profile.ccAvailable ? "相談受付中" : "現在は受付停止"}
                     </span>
                     {profile.ccAvailable && profile.ccTopics && (
-                      <p className="text-[12px] text-ink mt-2 leading-relaxed whitespace-pre-line">
+                      <p className="text-[14px] text-ink mt-2 leading-relaxed whitespace-pre-line">
                         {profile.ccTopics}
                       </p>
                     )}
@@ -485,20 +483,20 @@ export function MyPageClient({
             <section className="rise" style={{ animationDelay: "0.06s" }}>
               <div className="flex items-end justify-between mb-3">
                 <h2 className="display font-bold text-[22px] lg:text-[24px] leading-tight text-ink">
-                  💴 年収データ
+                  年収データ
                 </h2>
                 <Link
                   href="/salaries"
-                  className="text-[11px] font-bold text-blue whitespace-nowrap"
+                  className="text-[13px] font-bold text-blue whitespace-nowrap"
                 >
                   {ownComp ? "編集" : "投稿する"} →
                 </Link>
               </div>
               {ownComp ? (
-                <div className="bg-cream border border-ink rounded-3xl p-4 lg:p-5 shadow-pop-sm">
+                <div className="bg-cream border border-ink/15 rounded-xl p-4 lg:p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="font-bold text-[13px] text-ink truncate">
+                      <p className="font-bold text-[15px] text-ink truncate">
                         {labelOf(INDUSTRY_OPTS, ownComp.industry ?? "") ||
                           ownComp.industry ||
                           "—"}
@@ -507,7 +505,7 @@ export function MyPageClient({
                           ownComp.role ||
                           "—"}
                       </p>
-                      <p className="text-[11px] text-ink-soft mt-0.5">
+                      <p className="text-[13px] text-ink-soft mt-0.5">
                         {[ownComp.country, ownComp.city]
                           .filter(Boolean)
                           .join(" · ") || "—"}
@@ -518,7 +516,7 @@ export function MyPageClient({
                         {labelOf(JPY_SALARY_OPTS, ownComp.total_comp_range ?? "") ||
                           "—"}
                       </p>
-                      <p className="text-[9px] uppercase tracking-wider text-ink-faint font-bold mt-1">
+                      <p className="text-[12px] text-ink-faint font-bold mt-1">
                         年収(総額)
                       </p>
                     </div>
@@ -531,40 +529,40 @@ export function MyPageClient({
                     )}
                     {ownComp.monthly_rent_range && (
                       <Chip>
-                        🏠 家賃 {labelOf(RENT_OPTS, ownComp.monthly_rent_range)}
+                        家賃 {labelOf(RENT_OPTS, ownComp.monthly_rent_range)}
                       </Chip>
                     )}
                     {ownComp.savings_rate_range && (
                       <Chip>
-                        💰 貯蓄率{" "}
+                        貯蓄率{" "}
                         {labelOf(SAVINGS_RATE_OPTS, ownComp.savings_rate_range)}
                       </Chip>
                     )}
                     {ownComp.visa_type && (
-                      <Chip>🛂 {labelOf(VISA_OPTS, ownComp.visa_type)}</Chip>
+                      <Chip>{labelOf(VISA_OPTS, ownComp.visa_type)}</Chip>
                     )}
                     {ownComp.english_usage_rate && (
                       <Chip>
-                        🗣 英語{" "}
+                        英語{" "}
                         {labelOf(ENGLISH_USAGE_OPTS, ownComp.english_usage_rate)}
                       </Chip>
                     )}
                   </div>
-                  <p className="text-[10px] text-ink-faint mt-3 pt-2.5 border-t border-dashed border-ink/15">
+                  <p className="text-[12px] text-ink-faint mt-3 pt-2.5 border-t border-ink/15">
                     一覧では匿名のレンジ値として公開されます(名前とは紐付きません)。
                   </p>
                 </div>
               ) : (
                 <Link
                   href="/salaries"
-                  className="block bg-cream border border-dashed border-ink/30 rounded-3xl p-4 lg:p-5 text-center"
+                  className="block bg-cream border border-ink/30 rounded-xl p-4 lg:p-5 text-center"
                 >
-                  <p className="text-[12px] text-ink-soft leading-relaxed">
+                  <p className="text-[14px] text-ink-soft leading-relaxed">
                     まだ年収データを投稿していません。
                     <br />
                     匿名で投稿すると、ここと一覧に反映され、みんなの実数が見られます。
                   </p>
-                  <span className="mt-2 inline-block text-[11px] font-bold text-blue">
+                  <span className="mt-2 inline-block text-[13px] font-bold text-blue">
                     年収データを投稿する →
                   </span>
                 </Link>
@@ -577,8 +575,8 @@ export function MyPageClient({
                 歩んできた軌跡
               </h2>
               {careerGroups.length === 0 ? (
-                <p className="text-[12px] text-ink-faint">
-                  まだステップがありません。「✎ 編集」から登録してください。
+                <p className="text-[14px] text-ink-faint">
+                  まだステップがありません。「編集」から登録してください。
                 </p>
               ) : (
                 <div className="space-y-4">
@@ -594,8 +592,7 @@ export function MyPageClient({
               <div className="flex items-end justify-between mb-4">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="text-base">☕</span>
-                    <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
+                    <p className="text-[12px] text-ink-soft font-bold">
                       Coffee Chat 履歴
                     </p>
                   </div>
@@ -605,24 +602,24 @@ export function MyPageClient({
                 </div>
                 <Link
                   href="/chat"
-                  className="text-[11px] font-bold text-blue whitespace-nowrap"
+                  className="text-[13px] font-bold text-blue whitespace-nowrap"
                 >
                   トークルーム一覧 →
                 </Link>
               </div>
 
-              <div className="inline-flex gap-1 p-1 bg-paper border border-ink rounded-xl mb-4 shadow-pop-sm flex-wrap">
+              <div className="inline-flex gap-1 p-1 bg-paper border border-ink/15 rounded-xl mb-4 flex-wrap">
                 {(
                   [
-                    { id: "sent", label: "📤 申請した" },
-                    { id: "received", label: "📥 受けた" },
+                    { id: "sent", label: "申請した" },
+                    { id: "received", label: "受けた" },
                   ] as const
                 ).map((tab) => (
                   <button
                     key={tab.id}
                     type="button"
                     onClick={() => setCcTab(tab.id)}
-                    className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+                    className={`px-3 py-1.5 rounded-lg text-[13px] font-bold transition-colors ${
                       ccTab === tab.id
                         ? "bg-ink text-cream"
                         : "text-ink-soft"
@@ -636,7 +633,7 @@ export function MyPageClient({
               {ccTab === "sent" && dbCcSent.length > 0 && (
                 <div className="space-y-3">
                   {ccError && (
-                    <p className="text-[11px] font-bold text-red-600">
+                    <p className="text-[13px] font-bold form-error">
                       {ccError}
                     </p>
                   )}
@@ -654,7 +651,7 @@ export function MyPageClient({
               )}
 
               {ccTab === "sent" && dbCcSent.length === 0 && (
-                <p className="text-[12px] text-ink-faint">
+                <p className="text-[14px] text-ink-faint">
                   まだ申請していません。気になる人を
                   <Link href="/search" className="text-blue font-bold underline">
                     キャリア検索
@@ -666,7 +663,7 @@ export function MyPageClient({
               {ccTab === "received" && dbCcReceived.length > 0 && (
                 <div className="space-y-3">
                   {ccError && (
-                    <p className="text-[11px] font-bold text-red-600">
+                    <p className="text-[13px] font-bold form-error">
                       {ccError}
                     </p>
                   )}
@@ -700,7 +697,7 @@ export function MyPageClient({
               {ccTab === "received" && dbCcReceived.length === 0 && (
                 <div className="space-y-3">
                   {ccReceived.length === 0 ? (
-                    <p className="text-[12px] text-ink-faint">
+                    <p className="text-[14px] text-ink-faint">
                       まだ受信していません。
                     </p>
                   ) : (
@@ -720,39 +717,37 @@ export function MyPageClient({
             {/* SETTINGS */}
             <section className="rise" style={{ animationDelay: "0.24s" }}>
               <h2 className="display font-bold text-[20px] lg:text-[22px] mt-1 leading-tight text-ink mb-4">
-                ⚙️ 設定
+                設定
               </h2>
               <div className="space-y-2">
                 <Link
                   href="/notifications"
-                  className="w-full flex items-center justify-between bg-cream border border-ink/10 rounded-2xl p-4 shadow-pop-sm hover:border-ink transition-colors"
+                  className="w-full flex items-center justify-between bg-cream border border-ink/10 rounded-xl p-4 hover:border-ink/40 transition-colors"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">🔔</span>
                     <div className="text-left">
-                      <p className="font-bold text-[13px] text-ink">通知設定</p>
-                      <p className="text-[11px] text-ink-soft">
+                      <p className="font-bold text-[15px] text-ink">通知設定</p>
+                      <p className="text-[13px] text-ink-soft">
                         通知履歴・プッシュ通知の対象
                       </p>
                     </div>
                   </div>
-                  <span className="text-[11px] text-ink-soft">›</span>
+                  <span className="text-[13px] text-ink-soft">›</span>
                 </Link>
                 <button
                   type="button"
                   onClick={logout}
                   disabled={signingOut}
-                  className="w-full flex items-center justify-between bg-cream border border-ink rounded-2xl p-4 shadow-pop-sm disabled:opacity-60"
+                  className="w-full flex items-center justify-between bg-cream border border-ink/15 rounded-xl p-4 disabled:opacity-60"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="text-xl">🚪</span>
                     <div className="text-left">
-                      <p className="font-bold text-[13px] text-ink">
+                      <p className="font-bold text-[15px] text-ink">
                         {signingOut ? "ログアウト中…" : "ログアウト"}
                       </p>
                     </div>
                   </div>
-                  <span className="text-[11px] text-ink-soft">›</span>
+                  <span className="text-[13px] text-ink-soft">›</span>
                 </button>
               </div>
             </section>
@@ -762,17 +757,15 @@ export function MyPageClient({
           <aside className="app-grid-side hidden lg:block space-y-3">
             <div
               className="side-nav-card bg-ink text-cream"
-              style={{ background: "#0A1F3D" }}
+              style={{ background: "#1B1F1D" }}
             >
-              <p className="text-[10px] uppercase tracking-[0.24em] text-mustard font-bold mb-2">
-                ☕ Coffee Chat
-              </p>
+              <p className="text-[13px] mb-1 opacity-75">Coffee Chat</p>
               <p className="display font-bold text-[15px] leading-tight text-cream">
                 先に行った人に、話を聞こう
               </p>
               <Link
                 href="/search"
-                className="mt-3 block text-center py-2 bg-mustard text-ink rounded-full font-bold text-[11px]"
+                className="mt-3 block text-center py-2 bg-mustard text-ink rounded-full font-bold text-[13px]"
               >
                 メンバーを探す →
               </Link>
@@ -796,7 +789,7 @@ export function MyPageClient({
             <button
               type="button"
               onClick={closeEdit}
-              className="w-8 h-8 rounded-full bg-paper border border-ink flex items-center justify-center text-ink"
+              className="w-8 h-8 rounded-full bg-paper border border-ink/15 flex items-center justify-center text-ink"
               aria-label="閉じる"
             >
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -805,7 +798,7 @@ export function MyPageClient({
             </button>
           </div>
 
-          <p className="text-[11px] text-ink-soft mb-4 leading-relaxed">
+          <p className="text-[13px] text-ink-soft mb-4 leading-relaxed">
             基本情報・現在のポジション・スキル・志望・経歴・Coffee Chat 受付設定を
             まとめて 1 画面で更新できます。最後に「保存する」を押してください。
           </p>
@@ -920,7 +913,7 @@ export function MyPageClient({
 
             {/* Skills */}
             <FormSection title="スキル">
-              <p className="text-[10px] uppercase tracking-[0.2em] text-ink-faint font-bold mb-1.5">
+              <p className="text-[12px] text-ink-faint font-bold mb-1.5">
                 Tech / Data
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -931,10 +924,10 @@ export function MyPageClient({
                       key={s}
                       type="button"
                       onClick={() => toggleSkill("techSkills", s)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                      className={`px-2.5 py-1 rounded-full text-[13px] font-bold border transition-colors ${
                         active
-                          ? "bg-ink text-cream border-ink"
-                          : "bg-cream text-ink border-ink/15 hover:border-ink"
+                          ? "bg-ink text-cream border-ink/15"
+                          : "bg-cream text-ink border-ink/15 hover:border-ink/40"
                       }`}
                     >
                       {s}
@@ -942,7 +935,7 @@ export function MyPageClient({
                   );
                 })}
               </div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-ink-faint font-bold mt-3 mb-1.5">
+              <p className="text-[12px] text-ink-faint font-bold mt-3 mb-1.5">
                 Business / 海外
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -953,10 +946,10 @@ export function MyPageClient({
                       key={s}
                       type="button"
                       onClick={() => toggleSkill("businessSkills", s)}
-                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border transition-colors ${
+                      className={`px-2.5 py-1 rounded-full text-[13px] font-bold border transition-colors ${
                         active
-                          ? "bg-ink text-cream border-ink"
-                          : "bg-cream text-ink border-ink/15 hover:border-ink"
+                          ? "bg-ink text-cream border-ink/15"
+                          : "bg-cream text-ink border-ink/15 hover:border-ink/40"
                       }`}
                     >
                       {s}
@@ -967,7 +960,7 @@ export function MyPageClient({
             </FormSection>
 
             {/* Goals */}
-            <FormSection title="🎯 次に目指す">
+            <FormSection title="次に目指す">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="目指す国">
                   <Select
@@ -1001,8 +994,8 @@ export function MyPageClient({
             </FormSection>
 
             {/* Coffee Chat */}
-            <FormSection title="☕ Coffee Chat 受付設定">
-              <label className="flex items-start gap-3 p-3 bg-paper border border-ink/15 rounded-2xl cursor-pointer">
+            <FormSection title="Coffee Chat 受付設定">
+              <label className="flex items-start gap-3 p-3 bg-paper border border-ink/15 rounded-xl cursor-pointer">
                 <input
                   type="checkbox"
                   checked={form.ccAvailable}
@@ -1012,10 +1005,10 @@ export function MyPageClient({
                   className="mt-1 w-5 h-5 accent-blue"
                 />
                 <div>
-                  <p className="font-bold text-[13px] text-ink">
+                  <p className="font-bold text-[15px] text-ink">
                     Coffee Chat の申請を受け付ける
                   </p>
-                  <p className="text-[11px] text-ink-soft mt-0.5 leading-relaxed">
+                  <p className="text-[13px] text-ink-soft mt-0.5 leading-relaxed">
                     ON にすると、検索結果からあなたのプロフィールに「話を聞く」ボタンが表示されます。
                   </p>
                 </div>
@@ -1034,14 +1027,14 @@ export function MyPageClient({
             </FormSection>
 
             {/* Career — multi-row inline editor */}
-            <FormSection title="🛤 歩んできた軌跡(経歴)">
-              <p className="text-[11px] text-ink-soft leading-relaxed mb-2">
+            <FormSection title="歩んできた軌跡(経歴)">
+              <p className="text-[13px] text-ink-soft leading-relaxed mb-2">
                 所属したすべての会社を登録できます。同じ会社で複数のポジションがあった場合は
                 それぞれを別ステップとして追加してください。検索やスレッドはこの情報を元に
                 クロスボーダー人材として表示します。
               </p>
               {form.career.length === 0 ? (
-                <p className="text-[12px] text-ink-faint">
+                <p className="text-[14px] text-ink-faint">
                   まだステップが登録されていません。下の「+ ポジションを追加」から登録してください。
                 </p>
               ) : (
@@ -1060,7 +1053,7 @@ export function MyPageClient({
               <button
                 type="button"
                 onClick={addBlankStep}
-                className="mt-3 w-full bg-cream border border-dashed border-ink/30 hover:border-ink rounded-2xl px-4 py-3 text-[12px] font-bold text-blue transition-colors"
+                className="mt-3 w-full bg-cream border border-ink/30 hover:border-ink/40 rounded-xl px-4 py-3 text-[14px] font-bold text-blue transition-colors"
               >
                 + ポジションを追加(複数まとめて登録可)
               </button>
@@ -1072,7 +1065,7 @@ export function MyPageClient({
               <button
                 type="button"
                 onClick={closeEdit}
-                className="flex-1 py-3 bg-paper border border-ink/15 text-ink rounded-full font-bold text-[13px]"
+                className="flex-1 py-3 bg-paper border border-ink/15 text-ink rounded-full font-bold text-[15px]"
               >
                 キャンセル
               </button>
@@ -1107,7 +1100,7 @@ function Chip({
 }) {
   return (
     <span
-      className={`text-[11px] px-2 py-0.5 rounded-full border font-bold ${
+      className={`text-[13px] px-2 py-0.5 rounded-full border font-bold ${
         muted
           ? "bg-cream text-ink-soft border-ink/15"
           : "bg-blue-soft text-blue-deep border-blue/30"
@@ -1127,7 +1120,7 @@ function FormSection({
 }) {
   return (
     <div className="space-y-3">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-ink-faint font-bold border-b border-ink/10 pb-1">
+      <p className="text-[13px] text-ink-faint font-bold border-b border-ink/10 pb-1">
         {title}
       </p>
       {children}
@@ -1141,7 +1134,7 @@ function CompanyGroupCard({ group }: { group: CareerGroup }) {
   const firstLetter = (group.company.match(/[A-Za-z]/)?.[0] ?? group.company.charAt(0) ?? "—").toUpperCase();
   const isCurrent = group.steps.some((s) => s.current);
   return (
-    <div className="bg-paper border border-ink/10 rounded-3xl p-4 lg:p-5 shadow-pop-sm">
+    <div className="bg-paper border border-ink/10 rounded-xl p-4 lg:p-5">
       <div className="flex items-start gap-3">
         <div className="w-12 h-12 lg:w-14 lg:h-14 rounded-xl bg-mustard text-ink font-bold flex items-center justify-center text-lg lg:text-xl border border-ink/15 display flex-shrink-0">
           {firstLetter}
@@ -1152,13 +1145,13 @@ function CompanyGroupCard({ group }: { group: CareerGroup }) {
               {group.company}
             </h3>
             {isCurrent && (
-              <span className="text-[9px] uppercase tracking-wider bg-blue text-cream px-1.5 py-0.5 rounded font-bold">
+              <span className="text-[12px] bg-blue text-cream px-1.5 py-0.5 rounded font-bold">
                 現職
               </span>
             )}
           </div>
           {group.totalSpanLabel && (
-            <p className="text-[11px] text-ink-soft mt-0.5">
+            <p className="text-[13px] text-ink-soft mt-0.5">
               {group.totalSpanLabel}
             </p>
           )}
@@ -1184,25 +1177,25 @@ function RoleRow({ step }: { step: CareerStep }) {
   return (
     <div className="relative -ml-[1.4rem] lg:-ml-[1.65rem] pl-6 lg:pl-7">
       <span className="absolute left-0 top-1.5 w-3 h-3 rounded-full bg-cream border-2 border-blue" />
-      <p className={`font-bold text-[14px] leading-tight ${step.current ? "text-blue" : "text-ink"}`}>
+      <p className={`font-bold text-[16px] leading-tight ${step.current ? "text-blue" : "text-ink"}`}>
         {roleLabel}
       </p>
-      <p className="text-[11px] text-ink-soft mt-0.5 font-semibold">
+      <p className="text-[13px] text-ink-soft mt-0.5 font-semibold">
         {formatPeriod(step)}
         {span ? ` · ${span}` : ""}
       </p>
       {(industryLabel || countryLabel) && (
-        <p className="text-[11px] text-ink-soft mt-0.5">
+        <p className="text-[13px] text-ink-soft mt-0.5">
           {[countryLabel, industryLabel].filter(Boolean).join(" · ")}
         </p>
       )}
       {step.salary && (
-        <p className="text-[11px] text-ink-soft mt-0.5">
-          💴 {labelOf(JPY_SALARY_OPTS, step.salary)}
+        <p className="text-[13px] text-ink-soft mt-0.5">
+          {labelOf(JPY_SALARY_OPTS, step.salary)}
         </p>
       )}
       {step.achievements && (
-        <p className="text-[12px] text-ink leading-relaxed mt-2 whitespace-pre-line">
+        <p className="text-[14px] text-ink leading-relaxed mt-2 whitespace-pre-line">
           {step.achievements}
         </p>
       )}
@@ -1222,19 +1215,19 @@ function CcSentCard({
   onCancel: () => void;
 }) {
   return (
-    <div className="bg-cream border border-ink rounded-2xl p-4 shadow-pop-sm">
+    <div className="bg-cream border border-ink/15 rounded-xl p-4">
       <div className="flex items-start justify-between mb-2 gap-3">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div
-            className={`w-10 h-10 rounded-full ${r.bg} ${r.text} font-bold flex items-center justify-center text-xs border border-ink flex-shrink-0`}
+            className={`w-10 h-10 rounded-full ${r.bg} ${r.text} font-bold flex items-center justify-center text-xs border border-ink/15 flex-shrink-0`}
           >
             {r.otherInitials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-[13px] text-ink truncate">
+            <p className="font-bold text-[15px] text-ink truncate">
               {r.otherName} さん
             </p>
-            <p className="text-[10px] text-ink-soft">
+            <p className="text-[12px] text-ink-soft">
               {r.postedRelative}
               {r.preferredWhen ? ` · 希望: ${r.preferredWhen}` : ""}
             </p>
@@ -1264,11 +1257,11 @@ function CcSentCard({
                   : "✓ 完了"}
         </span>
       </div>
-      <p className="text-[11px] text-ink-soft mt-2 leading-relaxed border-t border-dashed border-ink/20 pt-2">
+      <p className="text-[13px] text-ink-soft mt-2 leading-relaxed border-t border-ink/20 pt-2">
         <span className="font-bold text-ink">相談内容:</span> {r.topic}
       </p>
-      <div className="flex items-center justify-between mt-3 pt-2 border-t border-dashed border-ink/20">
-        <p className="text-[10px] text-ink-faint">
+      <div className="flex items-center justify-between mt-3 pt-2 border-t border-ink/20">
+        <p className="text-[12px] text-ink-faint">
           {new Date(r.createdAt).toLocaleDateString("ja-JP")}
         </p>
         {r.status === "pending" ? (
@@ -1276,7 +1269,7 @@ function CcSentCard({
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className="text-[11px] text-ink-soft font-bold disabled:opacity-50"
+            className="text-[13px] text-ink-soft font-bold disabled:opacity-50"
           >
             {busy ? "..." : "取消"}
           </button>
@@ -1287,9 +1280,9 @@ function CcSentCard({
                 ? `/chat?room=${r.chatRoomId}`
                 : `/chat?with=${encodeURIComponent(r.otherInitials)}`
             }
-            className="px-3 py-1.5 bg-ink text-cream rounded-full font-bold text-[10px]"
+            className="px-3 py-1.5 bg-ink text-cream rounded-full font-bold text-[12px]"
           >
-            💬 トークルーム
+            トークルーム
           </Link>
         ) : null}
       </div>
@@ -1309,7 +1302,7 @@ function CcReceivedCard({
   onApprove: () => void;
 }) {
   return (
-    <div className="bg-cream border border-ink/10 rounded-2xl p-4 shadow-pop-sm">
+    <div className="bg-cream border border-ink/10 rounded-xl p-4">
       <div className="flex items-start justify-between mb-2 gap-3">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div
@@ -1318,10 +1311,10 @@ function CcReceivedCard({
             {r.otherInitials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-[13px] text-ink truncate">
+            <p className="font-bold text-[15px] text-ink truncate">
               {r.otherName} さん
             </p>
-            <p className="text-[10px] text-ink-soft">{r.postedRelative}</p>
+            <p className="text-[12px] text-ink-soft">{r.postedRelative}</p>
           </div>
         </div>
         {r.status === "pending" && (
@@ -1339,17 +1332,17 @@ function CcReceivedCard({
           </span>
         )}
       </div>
-      <p className="text-[11px] text-ink-soft mt-2 leading-relaxed border-t border-dashed border-ink/20 pt-2">
+      <p className="text-[13px] text-ink-soft mt-2 leading-relaxed border-t border-ink/20 pt-2">
         <span className="font-bold text-ink">相談内容:</span> {r.topic}
       </p>
-      <div className="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-dashed border-ink/20">
+      <div className="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-ink/20">
         {r.status === "pending" ? (
           <>
             <button
               type="button"
               disabled={busy}
               onClick={onReject}
-              className="px-3 py-1.5 bg-cream border border-ink/15 text-ink rounded-full font-bold text-[10px] disabled:opacity-50"
+              className="px-3 py-1.5 bg-cream border border-ink/15 text-ink rounded-full font-bold text-[12px] disabled:opacity-50"
             >
               却下
             </button>
@@ -1357,7 +1350,7 @@ function CcReceivedCard({
               type="button"
               disabled={busy}
               onClick={onApprove}
-              className="px-3 py-1.5 bg-jade-deep text-cream rounded-full font-bold text-[10px] disabled:opacity-50"
+              className="px-3 py-1.5 bg-jade-deep text-cream rounded-full font-bold text-[12px] disabled:opacity-50"
             >
               ✓ 承認 → トークルームへ
             </button>
@@ -1369,9 +1362,9 @@ function CcReceivedCard({
                 ? `/chat?room=${r.chatRoomId}`
                 : `/chat?with=${encodeURIComponent(r.otherInitials)}`
             }
-            className="px-3 py-1.5 bg-ink text-cream rounded-full font-bold text-[10px]"
+            className="px-3 py-1.5 bg-ink text-cream rounded-full font-bold text-[12px]"
           >
-            💬 トークルームを開く
+            トークルームを開く
           </Link>
         ) : null}
       </div>
@@ -1389,7 +1382,7 @@ function DemoCcReceivedCard({
   onApprove: () => void;
 }) {
   return (
-    <div className="bg-cream border border-ink/10 rounded-2xl p-4 shadow-pop-sm">
+    <div className="bg-cream border border-ink/10 rounded-xl p-4">
       <div className="flex items-start justify-between mb-2 gap-3">
         <div className="flex items-center gap-3 flex-1 min-w-0">
           <div
@@ -1398,8 +1391,8 @@ function DemoCcReceivedCard({
             {r.initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="font-bold text-[13px] text-ink truncate">{r.name}</p>
-            <p className="text-[10px] text-ink-soft">{r.path}</p>
+            <p className="font-bold text-[15px] text-ink truncate">{r.name}</p>
+            <p className="text-[12px] text-ink-soft">{r.path}</p>
           </div>
         </div>
         {r.status === "pending" && (
@@ -1412,23 +1405,23 @@ function DemoCcReceivedCard({
           <span className="status-badge status-rejected">却下</span>
         )}
       </div>
-      <p className="text-[11px] text-ink-soft mt-2 leading-relaxed border-t border-dashed border-ink/20 pt-2">
+      <p className="text-[13px] text-ink-soft mt-2 leading-relaxed border-t border-ink/20 pt-2">
         <span className="font-bold text-ink">相談内容:</span> {r.topic}
       </p>
-      <div className="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-dashed border-ink/20">
+      <div className="flex items-center justify-end gap-2 mt-3 pt-2 border-t border-ink/20">
         {r.status === "pending" ? (
           <>
             <button
               type="button"
               onClick={onReject}
-              className="px-3 py-1.5 bg-cream border border-ink/15 text-ink rounded-full font-bold text-[10px]"
+              className="px-3 py-1.5 bg-cream border border-ink/15 text-ink rounded-full font-bold text-[12px]"
             >
               却下
             </button>
             <button
               type="button"
               onClick={onApprove}
-              className="px-3 py-1.5 bg-jade-deep text-cream rounded-full font-bold text-[10px]"
+              className="px-3 py-1.5 bg-jade-deep text-cream rounded-full font-bold text-[12px]"
             >
               ✓ 承認 → トークルームへ
             </button>
@@ -1436,9 +1429,9 @@ function DemoCcReceivedCard({
         ) : r.status === "approved" ? (
           <Link
             href={`/chat?with=${encodeURIComponent(r.initials)}`}
-            className="px-3 py-1.5 bg-ink text-cream rounded-full font-bold text-[10px]"
+            className="px-3 py-1.5 bg-ink text-cream rounded-full font-bold text-[12px]"
           >
-            💬 トークルームを開く
+            トークルームを開く
           </Link>
         ) : null}
       </div>

@@ -4,44 +4,28 @@ const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      // 3 色だけで組む: 白 / 墨 / 深緑。淡色はすべて墨か深緑を白に薄めたもの。
+      // 旧トークン名 (cream, blue, jade …) は既存マークアップ互換のための別名。
       colors: {
-        // Slightly warm white — keeps brand identity but reads as SaaS.
-        cream: "#FAFAF7",
-        // Secondary surface tint, used for chip backgrounds and side rails.
-        paper: "#F4F5F7",
-        // Text tones
-        ink: {
-          DEFAULT: "#0A1F3D",
-          soft: "#475569",
-          faint: "#94A3B8",
-        },
-        // Accent palette stays — used sparingly now (links, key numbers).
+        cream: "#FFFFFF",
+        paper: "#F4F5F4",
+        ink: { DEFAULT: "#1B1F1D", soft: "#5F6361", faint: "#6F7371" },
+        accent: { DEFAULT: "#1A4D2E", deep: "#123721", soft: "#E8EDE9" },
         blue: {
-          DEFAULT: "#0055A4",
-          deep: "#003C7A",
-          bright: "#2E7BE8",
-          soft: "#E5EEF8",
+          DEFAULT: "#1A4D2E",
+          deep: "#123721",
+          bright: "#1A4D2E",
+          soft: "#E8EDE9",
         },
-        jade: {
-          DEFAULT: "#4ECDC4",
-          deep: "#1FA89E",
-        },
-        mustard: "#FFC93C",
-        plum: "#6B4F8E",
+        jade: { DEFAULT: "#DCE4DE", deep: "#1A4D2E" },
+        mustard: "#DCE4DE",
+        plum: "#5F6361",
       },
       fontFamily: {
-        sans: ["Manrope", "Zen Kaku Gothic New", "sans-serif"],
-        display: ["Bricolage Grotesque", "Zen Kaku Gothic New", "sans-serif"],
-        serif: ["Instrument Serif", "serif"],
+        sans: ["var(--font-plex)", "Hiragino Sans", "sans-serif"],
       },
-      boxShadow: {
-        // Soft shadows replace the offset "pop" shadows — surfaces feel
-        // floating without the sticker look.
-        pop: "0 1px 2px rgba(10,31,61,0.06), 0 1px 3px rgba(10,31,61,0.04)",
-        "pop-sm": "0 1px 2px rgba(10,31,61,0.05)",
-        "pop-lg": "0 4px 14px rgba(10,31,61,0.08), 0 1px 3px rgba(10,31,61,0.04)",
-        "pop-blue": "0 6px 18px rgba(0,85,164,0.18)",
-      },
+      // IBM Plex Sans JP は 400 / 600 の 2 ウェイトのみ読み込む
+      fontWeight: { medium: "400", semibold: "600", bold: "600" },
     },
   },
   plugins: [],

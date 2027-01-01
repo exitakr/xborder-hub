@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Sans_JP } from "next/font/google";
+import { Toaster } from "@/components/ui/Toast";
 import { AnalyticsProvider } from "./providers/AnalyticsProvider";
 import "./globals.css";
 
@@ -31,14 +33,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#FAFAF7",
+  themeColor: "#FFFFFF",
   colorScheme: "light",
   width: "device-width",
   initialScale: 1,
 };
 
-const GOOGLE_FONTS =
-  "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap";
+// 和文は subset 指定ができないため preload を切り、使う範囲だけを遅延で読む
+const plex = IBM_Plex_Sans_JP({
+  weight: ["400", "600"],
+  preload: false,
+  display: "swap",
+  variable: "--font-plex",
+});
 
 export default function RootLayout({
   children,
@@ -46,19 +53,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ja" style={{ colorScheme: "light" }}>
+    <html lang="ja" className={plex.variable} style={{ colorScheme: "light" }}>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin=""
-        />
-        <link href={GOOGLE_FONTS} rel="stylesheet" />
         <link rel="stylesheet" href="/styles.css" />
       </head>
-      <body className="noise">
+      <body className="font-sans">
         <AnalyticsProvider>{children}</AnalyticsProvider>
+        <Toaster />
       </body>
     </html>
   );

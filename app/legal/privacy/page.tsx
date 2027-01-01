@@ -10,13 +10,10 @@ const LAST_UPDATED = "2026 年 6 月 16 日";
 export default function PrivacyPage() {
   return (
     <>
-      <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
-        Legal
-      </p>
       <h1 className="display font-bold text-[28px] lg:text-[36px] leading-tight text-ink mt-1 mb-3">
         プライバシーポリシー
       </h1>
-      <p className="text-[12px] text-ink-faint mb-8">
+      <p className="text-[14px] text-ink-faint mb-8">
         最終更新日: {LAST_UPDATED}
       </p>
 
@@ -31,7 +28,7 @@ export default function PrivacyPage() {
       </h2>
       <p>本サービスは、利用者の登録および利用に伴い、以下の情報を取得します:</p>
 
-      <h3 className="font-bold text-[14px] text-ink mt-4 mb-1">
+      <h3 className="font-bold text-[16px] text-ink mt-4 mb-1">
         (1) 利用者が直接入力する情報
       </h3>
       <ul className="list-disc pl-6 space-y-1 my-3">
@@ -50,7 +47,7 @@ export default function PrivacyPage() {
         <li>プライバシー設定(各項目の他者への公開可否)</li>
       </ul>
 
-      <h3 className="font-bold text-[14px] text-ink mt-4 mb-1">
+      <h3 className="font-bold text-[16px] text-ink mt-4 mb-1">
         (2) 自動的に取得する情報
       </h3>
       <ul className="list-disc pl-6 space-y-1 my-3">

@@ -40,7 +40,7 @@ const ROWS: {
     label: "メールで通知を受け取る",
     hint: "Coffee Chat の申請・承認、投稿への返信、新着メッセージをメールでお知らせします。",
   },
-  // Coffee Chat 受付トグルは「☕ Coffee Chat」セクション側で管理するため、
+  // Coffee Chat 受付トグルは「Coffee Chat」セクション側で管理するため、
   // ここでは表示しない(重複防止)。
 ];
 
@@ -62,34 +62,31 @@ export function PrivacySettings({
   return (
     <section className="rise">
       <div className="mb-3">
-        <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
-          🔒 privacy
-        </p>
         <h2 className="display font-bold text-[22px] mt-1 leading-tight text-ink">
           プライバシー設定
         </h2>
-        <p className="text-[12px] text-ink-soft mt-2 leading-relaxed">
+        <p className="text-[14px] text-ink-soft mt-2 leading-relaxed">
           公開範囲を細かく制御できます。すべてのデータは個人が特定できない形で
           統計・集計に使用されます。
         </p>
       </div>
 
-      <form action={action} className="bg-cream border border-ink rounded-3xl p-4 lg:p-5 shadow-pop-sm space-y-3">
+      <form action={action} className="bg-cream border border-ink/15 rounded-xl p-4 lg:p-5 space-y-3">
         {ROWS.map((row) => (
           <label
             key={row.key}
-            className="flex items-start justify-between gap-3 p-3 rounded-2xl bg-paper border border-ink/15 cursor-pointer hover:border-ink/40 transition-colors"
+            className="flex items-start justify-between gap-3 p-3 rounded-xl bg-paper border border-ink/15 cursor-pointer hover:border-ink/40 transition-colors"
           >
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2">
-                <p className="font-bold text-[13px] text-ink">{row.label}</p>
+                <p className="font-bold text-[15px] text-ink">{row.label}</p>
                 {row.badge && (
-                  <span className="text-[9px] uppercase tracking-wider bg-ink text-mustard px-1.5 py-0.5 rounded font-bold">
+                  <span className="text-[12px] bg-ink text-mustard px-1.5 py-0.5 rounded font-bold">
                     {row.badge}
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-ink-soft mt-1 leading-relaxed">
+              <p className="text-[13px] text-ink-soft mt-1 leading-relaxed">
                 {row.hint}
               </p>
             </div>
@@ -103,13 +100,13 @@ export function PrivacySettings({
         ))}
 
         {state.ok && (
-          <p className="text-[12px] text-jade-deep font-bold">
+          <p className="text-[14px] text-jade-deep font-bold">
             ✓ プライバシー設定を更新しました
           </p>
         )}
         {state.error && (
-          <p className="text-[12px] text-plum font-bold leading-relaxed">
-            ⚠ {state.error}
+          <p className="text-[14px] text-plum font-bold leading-relaxed">
+            {state.error}
           </p>
         )}
 

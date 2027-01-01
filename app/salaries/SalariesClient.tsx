@@ -24,17 +24,17 @@ import type {
 import { ContributeForm } from "./ContributeForm";
 
 const COUNTRY_FLAGS: Record<string, string> = {
-  Japan: "🇯🇵",
-  Singapore: "🇸🇬",
-  "Hong Kong": "🇭🇰",
-  Thailand: "🇹🇭",
-  Vietnam: "🇻🇳",
-  Indonesia: "🇮🇩",
-  Malaysia: "🇲🇾",
-  "United States": "🇺🇸",
-  "United Kingdom": "🇬🇧",
-  Germany: "🇩🇪",
-  Australia: "🇦🇺",
+  Japan: "",
+  Singapore: "",
+  "Hong Kong": "",
+  Thailand: "",
+  Vietnam: "",
+  Indonesia: "",
+  Malaysia: "",
+  "United States": "",
+  "United Kingdom": "",
+  Germany: "",
+  Australia: "",
 };
 
 const BONUS_LABELS: Record<string, string> = {
@@ -96,13 +96,10 @@ export function SalariesClient({
         <div className="max-w-3xl mx-auto space-y-4">
           <section className="flex items-end justify-between gap-3 flex-wrap rise">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
-                💴 real numbers
-              </p>
               <h1 className="display font-bold text-[22px] sm:text-[26px] leading-tight tracking-tight text-ink mt-0.5">
                 年収データ
               </h1>
-              <p className="text-[12px] text-ink-soft mt-1 leading-relaxed">
+              <p className="text-[14px] text-ink-soft mt-1 leading-relaxed">
                 越境した人のリアルな年収・家賃・貯蓄率・ビザ。すべて匿名のレンジ値です。
               </p>
             </div>
@@ -110,7 +107,7 @@ export function SalariesClient({
               <button
                 type="button"
                 onClick={() => setShowForm(true)}
-                className="text-[11px] font-bold text-blue underline underline-offset-2"
+                className="text-[13px] font-bold text-blue underline underline-offset-2"
               >
                 自分のデータを編集
               </button>
@@ -138,31 +135,30 @@ export function SalariesClient({
                 {PLACEHOLDER_CARDS.map((c, i) => (
                   <article
                     key={i}
-                    className="bg-cream border border-ink/20 rounded-2xl p-4"
+                    className="bg-cream border border-ink/20 rounded-xl p-4"
                   >
                     <div className="flex items-center justify-between mb-2">
-                      <p className="font-bold text-[13px] text-ink">
+                      <p className="font-bold text-[15px] text-ink">
                         {c.head}
                       </p>
                       <p className="display font-bold text-[18px] text-ink">
                         {c.amount}
                       </p>
                     </div>
-                    <p className="text-[11px] text-ink-soft">{c.sub}</p>
+                    <p className="text-[13px] text-ink-soft">{c.sub}</p>
                   </article>
                 ))}
               </div>
 
               {/* Overlay CTA */}
               <div className="absolute inset-0 flex items-center justify-center">
-                <div className="bg-paper border border-ink rounded-3xl p-6 lg:p-8 shadow-pop max-w-md mx-4 text-center">
-                  <p className="text-3xl mb-2">🔒</p>
+                <div className="bg-paper border border-ink/15 rounded-xl p-6 lg:p-8 max-w-md mx-4 text-center">
                   <h2 className="display font-bold text-[18px] text-ink leading-tight">
                     {typeof total === "number" && total > 0
                       ? `${total} 件のリアルな年収データ`
                       : "リアルな年収データ"}
                   </h2>
-                  <p className="text-[12px] text-ink-soft mt-2 leading-relaxed">
+                  <p className="text-[14px] text-ink-soft mt-2 leading-relaxed">
                     あなたのデータを<b>匿名</b>で投稿すると、他のメンバーの
                     実数(年収・家賃・貯蓄率・ビザ・満足度)がすべて見られる
                     ようになります。
@@ -184,7 +180,7 @@ export function SalariesClient({
                       ? "匿名で投稿して解放する →"
                       : "ログインして始める →"}
                   </button>
-                  <p className="text-[10px] text-ink-faint mt-3">
+                  <p className="text-[12px] text-ink-faint mt-3">
                     レンジ選択のみ・約 2 分・名前とは紐付きません
                   </p>
                 </div>
@@ -195,7 +191,7 @@ export function SalariesClient({
           {/* Unlocked: filters + entries */}
           {unlocked && !showForm && (
             <>
-              <section className="bg-paper border border-ink rounded-2xl p-3 lg:p-4 shadow-pop-sm">
+              <section className="bg-paper border border-ink/15 rounded-xl p-3 lg:p-4">
                 <div className="grid grid-cols-3 gap-2">
                   <FilterSelect
                     label="国"
@@ -216,19 +212,18 @@ export function SalariesClient({
                     options={ROLE_OPTS.filter((o) => o.v)}
                   />
                 </div>
-                <p className="text-[11px] text-ink-soft font-bold mt-3 pt-3 border-t border-dashed border-ink/15">
+                <p className="text-[13px] text-ink-soft font-bold mt-3 pt-3 border-t border-ink/15">
                   {entries.length} 件のデータ
                 </p>
               </section>
 
               <section className="space-y-2">
                 {entries.length === 0 ? (
-                  <div className="bg-paper border border-ink rounded-2xl p-6 text-center shadow-pop-sm">
-                    <p className="text-2xl mb-1">🔍</p>
-                    <p className="display font-bold text-[14px] text-ink">
+                  <div className="bg-paper border border-ink/15 rounded-xl p-6 text-center">
+                    <p className="display font-bold text-[16px] text-ink">
                       この条件のデータはまだありません
                     </p>
-                    <p className="text-[11px] text-ink-soft mt-1">
+                    <p className="text-[13px] text-ink-soft mt-1">
                       フィルタを広げるか、仲間にシェアしてデータを増やしましょう。
                     </p>
                   </div>
@@ -279,29 +274,28 @@ function Amount({ label, premium }: { label: string; premium: boolean }) {
       >
         {label}
       </span>
-      <span className="text-[10px]">🔒</span>
     </span>
   );
 }
 
 const PLACEHOLDER_CARDS = [
   {
-    head: "🇸🇬 Singapore · Tech · Engineer",
+    head: "Singapore · Tech · Engineer",
     amount: "1,300〜1,600万円",
     sub: "家賃 20〜30万 · 貯蓄率 30〜50% · EP · WLB ★★★★",
   },
   {
-    head: "🇺🇸 United States · Startup · PM",
+    head: "United States · Startup · PM",
     amount: "1,600〜2,000万円",
     sub: "家賃 30〜45万 · 貯蓄率 20〜30% · H-1B · WLB ★★★",
   },
   {
-    head: "🇹🇭 Thailand · Consumer · BD",
+    head: "Thailand · Consumer · BD",
     amount: "800〜1,000万円",
     sub: "家賃 〜10万 · 貯蓄率 30〜50% · 就労ビザ · WLB ★★★★★",
   },
   {
-    head: "🇩🇪 Germany · Tech · Designer",
+    head: "Germany · Tech · Designer",
     amount: "1,000〜1,300万円",
     sub: "家賃 10〜20万 · 貯蓄率 10〜20% · EU Blue Card · WLB ★★★★",
   },
@@ -316,20 +310,20 @@ function EntryCard({
   premium: boolean;
   onOpen: () => void;
 }) {
-  const flag = entry.country ? (COUNTRY_FLAGS[entry.country] ?? "🌏") : "🌏";
+  const flag = entry.country ? (COUNTRY_FLAGS[entry.country] ?? "") : "";
   return (
     <button
       type="button"
       onClick={onOpen}
-      className="w-full text-left bg-cream border border-ink/20 hover:border-ink rounded-2xl p-4 transition-colors"
+      className="w-full text-left bg-cream border border-ink/20 hover:border-ink/40 rounded-xl p-4 transition-colors"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="font-bold text-[13px] text-ink truncate">
+          <p className="font-bold text-[15px] text-ink truncate">
             {flag} {entry.country ?? "—"}
             {entry.city ? ` · ${entry.city}` : ""}
           </p>
-          <p className="text-[11px] text-ink-soft mt-0.5">
+          <p className="text-[13px] text-ink-soft mt-0.5">
             {labelOf(INDUSTRY_OPTS, entry.industry)} ·{" "}
             {labelOf(ROLE_OPTS, entry.role)}
           </p>
@@ -341,7 +335,7 @@ function EntryCard({
               premium={premium}
             />
           </p>
-          <p className="text-[9px] uppercase tracking-wider text-ink-faint font-bold mt-1">
+          <p className="text-[12px] text-ink-faint font-bold mt-1">
             年収(総額)
           </p>
         </div>
@@ -352,31 +346,31 @@ function EntryCard({
           (premium ? (
             <Chip label={`基本給 ${labelOf(JPY_SALARY_OPTS, entry.base_salary_range)}`} />
           ) : (
-            <Chip label="基本給 🔒" />
+            <Chip label="基本給 " />
           ))}
-        {entry.has_equity && <Chip label="📈 株式あり" accent />}
+        {entry.has_equity && <Chip label="株式あり" accent />}
         {entry.monthly_rent_range && (
-          <Chip label={`🏠 家賃 ${labelOf(RENT_OPTS, entry.monthly_rent_range)}`} />
+          <Chip label={`家賃 ${labelOf(RENT_OPTS, entry.monthly_rent_range)}`} />
         )}
         {entry.savings_rate_range && (
           <Chip
-            label={`💰 貯蓄率 ${labelOf(SAVINGS_RATE_OPTS, entry.savings_rate_range)}`}
+            label={`貯蓄率 ${labelOf(SAVINGS_RATE_OPTS, entry.savings_rate_range)}`}
           />
         )}
         {entry.visa_type && (
-          <Chip label={`🛂 ${labelOf(VISA_OPTS, entry.visa_type)}`} />
+          <Chip label={`${labelOf(VISA_OPTS, entry.visa_type)}`} />
         )}
         {entry.has_pr && <Chip label="永住権あり" accent />}
       </div>
 
-      <div className="flex items-center gap-4 mt-3 pt-2.5 border-t border-dashed border-ink/15">
+      <div className="flex items-center gap-4 mt-3 pt-2.5 border-t border-ink/15">
         {entry.wlb_satisfaction != null && (
           <Meter label="WLB" value={entry.wlb_satisfaction} max={5} />
         )}
         {entry.life_satisfaction != null && (
           <Meter label="生活満足度" value={entry.life_satisfaction} max={10} />
         )}
-        <span className="text-[10px] text-blue font-bold ml-auto whitespace-nowrap">
+        <span className="text-[12px] text-blue font-bold ml-auto whitespace-nowrap">
           詳細 →
         </span>
       </div>
@@ -393,20 +387,20 @@ function EntryDetail({
   premium: boolean;
   onClose: () => void;
 }) {
-  const flag = entry.country ? (COUNTRY_FLAGS[entry.country] ?? "🌏") : "🌏";
+  const flag = entry.country ? (COUNTRY_FLAGS[entry.country] ?? "") : "";
   return (
     <div className="px-5 pt-2">
       <div className="w-10 h-1 bg-ink/20 rounded-full mx-auto mb-4" />
       <div className="flex items-start justify-between mb-4 gap-3">
         <div className="min-w-0">
-          <p className="text-[10px] uppercase tracking-[0.22em] text-ink-faint font-bold">
+          <p className="text-[12px] text-ink-faint font-bold">
             年収データ詳細
           </p>
           <h3 className="display font-bold text-[18px] text-ink mt-1 leading-tight">
             {flag} {entry.country ?? "—"}
             {entry.city ? ` · ${entry.city}` : ""}
           </h3>
-          <p className="text-[12px] text-ink-soft mt-0.5">
+          <p className="text-[14px] text-ink-soft mt-0.5">
             {labelOf(INDUSTRY_OPTS, entry.industry)} ·{" "}
             {labelOf(ROLE_OPTS, entry.role)} · {entry.reported_month}
           </p>
@@ -414,7 +408,7 @@ function EntryDetail({
         <button
           type="button"
           onClick={onClose}
-          className="w-8 h-8 rounded-full bg-paper border border-ink flex items-center justify-center text-ink flex-shrink-0"
+          className="w-8 h-8 rounded-full bg-paper border border-ink/15 flex items-center justify-center text-ink flex-shrink-0"
           aria-label="閉じる"
         >
           <svg
@@ -432,9 +426,9 @@ function EntryDetail({
 
       <div className="pb-6 space-y-4">
         {/* 報酬 (premium-gated numbers) */}
-        <div className="bg-cream border border-ink rounded-2xl p-4">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-ink-faint font-bold mb-2">
-            💴 報酬
+        <div className="bg-cream border border-ink/15 rounded-xl p-4">
+          <p className="text-[12px] text-ink-faint font-bold mb-2">
+            報酬
           </p>
           <div className="space-y-1.5">
             <DetailRow
@@ -476,9 +470,9 @@ function EntryDetail({
         </div>
 
         {/* 生活 */}
-        <div className="bg-cream border border-ink/15 rounded-2xl p-4">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-ink-faint font-bold mb-2">
-            🏠 生活・働き方
+        <div className="bg-cream border border-ink/15 rounded-xl p-4">
+          <p className="text-[12px] text-ink-faint font-bold mb-2">
+            生活・働き方
           </p>
           <div className="space-y-1.5">
             {entry.monthly_rent_range && (
@@ -515,9 +509,9 @@ function EntryDetail({
         </div>
 
         {/* ビザ・満足度 */}
-        <div className="bg-cream border border-ink/15 rounded-2xl p-4">
-          <p className="text-[10px] uppercase tracking-[0.2em] text-ink-faint font-bold mb-2">
-            🛂 ビザ・満足度
+        <div className="bg-cream border border-ink/15 rounded-xl p-4">
+          <p className="text-[12px] text-ink-faint font-bold mb-2">
+            ビザ・満足度
           </p>
           <div className="space-y-1.5">
             {entry.visa_type && (
@@ -527,7 +521,7 @@ function EntryDetail({
               <DetailRow label="永住権" value={entry.has_pr ? "あり" : "なし"} />
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-dashed border-ink/15">
+          <div className="flex flex-wrap items-center gap-4 mt-3 pt-3 border-t border-ink/15">
             {entry.wlb_satisfaction != null && (
               <Meter label="WLB" value={entry.wlb_satisfaction} max={5} />
             )}
@@ -559,9 +553,9 @@ function DetailRow({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <span className="text-[11px] text-ink-soft">{label}</span>
+      <span className="text-[13px] text-ink-soft">{label}</span>
       <span
-        className={`text-ink ${strong ? "display font-bold text-[16px]" : "text-[12px] font-bold"}`}
+        className={`text-ink ${strong ? "display font-bold text-[16px]" : "text-[14px] font-bold"}`}
       >
         {value}
       </span>
@@ -572,7 +566,7 @@ function DetailRow({
 function Chip({ label, accent }: { label: string; accent?: boolean }) {
   return (
     <span
-      className={`text-[10px] font-bold px-1.5 py-0.5 rounded border ${
+      className={`text-[12px] font-bold px-1.5 py-0.5 rounded border ${
         accent
           ? "bg-jade/20 text-jade-deep border-jade/40"
           : "bg-paper text-ink-soft border-ink/15"
@@ -594,7 +588,7 @@ function Meter({
 }) {
   return (
     <div className="flex items-center gap-1.5">
-      <span className="text-[9px] uppercase tracking-wider text-ink-faint font-bold">
+      <span className="text-[12px] text-ink-faint font-bold">
         {label}
       </span>
       <div className="w-12 h-1.5 bg-ink/10 rounded-full overflow-hidden">
@@ -603,7 +597,7 @@ function Meter({
           style={{ width: `${Math.min(100, (value / max) * 100)}%` }}
         />
       </div>
-      <span className="text-[10px] font-bold text-ink">
+      <span className="text-[12px] font-bold text-ink">
         {value}/{max}
       </span>
     </div>
@@ -623,13 +617,13 @@ function FilterSelect({
 }) {
   return (
     <label className="block">
-      <span className="text-[9px] uppercase tracking-[0.2em] text-ink-faint font-bold block mb-1">
+      <span className="text-[12px] text-ink-faint font-bold block mb-1">
         {label}
       </span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className={`filter-select !py-2 !text-[12px] ${value ? "filled" : ""}`}
+        className={`filter-select !py-2 !text-[14px] ${value ? "filled" : ""}`}
       >
         <option value="">すべて</option>
         {options.map((o) => (

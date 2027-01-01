@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { getCurrentUser } from "@/lib/auth/guard";
-import { adaptThreadRow, fetchThreads } from "@/lib/threads/queries";
+import {
+  adaptThreadRow,
+  fetchJoinedThreadIds,
+  fetchThreads,
+} from "@/lib/threads/queries";
 import { isCurrentUserAdmin } from "@/lib/admin/queries";
 import { fetchActiveCommunities } from "@/lib/communities/queries";
 import { fetchDismissedSampleKeys } from "@/lib/samples/queries";
@@ -15,9 +19,10 @@ export const dynamic = "force-dynamic";
 
 export default async function ThreadsPage() {
   await enforceOnboarding("/threads");
-  const [user, rows, isAdmin, dismissedKeys, communities] = await Promise.all([
-    getCurrentUser(),
+  const user = await getCurrentUser();
+  const [rows, joinedIds, isAdmin, dismissedKeys, communities] = await Promise.all([
     fetchThreads(),
+    user ? fetchJoinedThreadIds(user.id) : [],
     isCurrentUserAdmin(),
     fetchDismissedSampleKeys(),
     fetchActiveCommunities(),
@@ -27,6 +32,7 @@ export default async function ThreadsPage() {
     <ThreadsClient
       isLoggedIn={!!user}
       dbThreads={dbThreads}
+      joinedIds={joinedIds}
       isAdmin={isAdmin}
       dismissedKeys={dismissedKeys}
       communities={communities}

@@ -21,17 +21,17 @@ import {
 import { ConsultApply } from "./ConsultApply";
 
 const COUNTRY_LABEL: Record<string, string> = {
-  Japan: "🇯🇵 Japan",
-  Singapore: "🇸🇬 Singapore",
-  "Hong Kong": "🇭🇰 Hong Kong",
-  Thailand: "🇹🇭 Thailand",
-  Vietnam: "🇻🇳 Vietnam",
-  "United States": "🇺🇸 United States",
-  Indonesia: "🇮🇩 Indonesia",
-  Malaysia: "🇲🇾 Malaysia",
-  "United Kingdom": "🇬🇧 United Kingdom",
-  Germany: "🇩🇪 Germany",
-  Australia: "🇦🇺 Australia",
+  Japan: "Japan",
+  Singapore: "Singapore",
+  "Hong Kong": "Hong Kong",
+  Thailand: "Thailand",
+  Vietnam: "Vietnam",
+  "United States": "United States",
+  Indonesia: "Indonesia",
+  Malaysia: "Malaysia",
+  "United Kingdom": "United Kingdom",
+  Germany: "Germany",
+  Australia: "Australia",
 };
 
 function industryLabel(v: string) {
@@ -70,7 +70,6 @@ export function ProfileView({
       <AppHeader
         backHref="/search"
         title="プロフィール"
-        subtitle="CAREER JOURNEY"
         trailing={
           <button
             type="button"
@@ -96,7 +95,7 @@ export function ProfileView({
                 alert(url);
               }
             }}
-            className="w-9 h-9 rounded-full border border-ink/15 bg-cream flex items-center justify-center text-ink hover:border-ink transition-colors"
+            className="w-9 h-9 rounded-full border border-ink/15 bg-cream flex items-center justify-center text-ink hover:border-ink/40 transition-colors"
             aria-label="共有"
             title="プロフィールを共有"
           >
@@ -118,11 +117,11 @@ export function ProfileView({
         <div className="max-w-2xl mx-auto">
           {/* IDENTITY */}
           <section className="pt-5 rise">
-            <div className="bg-paper border border-ink/10 rounded-3xl p-5 shadow-pop relative overflow-hidden">
+            <div className="pb-2">
               <div className="relative">
                 <div className="flex items-start gap-4 mb-4">
                   <div className="relative flex-shrink-0">
-                    <div className="w-20 h-20 rounded-2xl bg-blue text-cream font-bold flex items-center justify-center text-2xl border border-ink/15 shadow-pop-sm display">
+                    <div className="flex-shrink-0 w-16 h-16 rounded-xl bg-blue text-cream font-bold flex items-center justify-center text-2xl border border-ink/15 display">
                       {monogram}
                     </div>
                     {profile.ccAvailable && (
@@ -132,7 +131,7 @@ export function ProfileView({
                           height="10"
                           viewBox="0 0 24 24"
                           fill="none"
-                          stroke="#0A1F3D"
+                          stroke="#1B1F1D"
                           strokeWidth="3"
                         >
                           <path d="M5 13l4 4L19 7" />
@@ -147,14 +146,14 @@ export function ProfileView({
                       </h1>
                       <LevelBadge level={careerLevel(profile.career)} />
                     </div>
-                    <p className="text-[12px] text-ink-soft mt-1 font-semibold">
+                    <p className="text-[14px] text-ink-soft mt-1 font-semibold">
                       {profile.age}歳 ·{" "}
                       在 {profile.city || profile.country} {profile.tenure}
                     </p>
                     <div className="flex items-center gap-2 mt-2 flex-wrap">
                       {profile.ccAvailable && (
-                        <span className="text-[10px] uppercase tracking-wider bg-jade/20 text-jade-deep px-2 py-0.5 rounded-full border border-jade/40 font-bold">
-                          ⚡ 相談可
+                        <span className="text-[12px] bg-jade/20 text-jade-deep px-2 py-0.5 rounded-full border border-jade/40 font-bold">
+                          相談可
                         </span>
                       )}
                     </div>
@@ -162,15 +161,15 @@ export function ProfileView({
                 </div>
 
                 {profile.bio && (
-                  <p className="serif-it text-[15px] text-ink leading-relaxed whitespace-pre-line">
+                  <p className="text-[15px] text-ink leading-relaxed whitespace-pre-line">
                     &quot;{profile.bio}&quot;
                   </p>
                 )}
 
                 {/* Current position chips */}
-                <div className="mt-4 pt-4 border-t border-dashed border-ink/15">
-                  <p className="text-[9px] uppercase tracking-wider text-ink-faint mb-2 font-bold">
-                    💼 現在のポジション
+                <div className="mt-4 pt-4 border-t border-ink/15">
+                  <p className="text-[12px] text-ink-faint mb-2 font-bold">
+                    現在のポジション
                   </p>
                   <div className="flex flex-wrap gap-1.5">
                     {profile.industry && (
@@ -181,14 +180,14 @@ export function ProfileView({
                     {profile.role && (
                       <Chip>{roleLabel(profile.role) || profile.role}</Chip>
                     )}
-                    {profile.visa && <Chip>🛂 {profile.visa}</Chip>}
+                    {profile.visa && <Chip>{profile.visa}</Chip>}
                   </div>
                 </div>
 
                 {/* Goals — 志望中 */}
-                <div className="mt-4 pt-4 border-t border-dashed border-ink/15">
-                  <p className="text-[9px] uppercase tracking-wider text-ink-faint mb-2 font-bold">
-                    🎯 次に目指す
+                <div className="mt-4 pt-4 border-t border-ink/15">
+                  <p className="text-[12px] text-ink-faint mb-2 font-bold">
+                    次に目指す
                   </p>
                   {profile.goalCountry ||
                   profile.goalIndustry ||
@@ -210,11 +209,11 @@ export function ProfileView({
                         </Chip>
                       )}
                       {profile.goalSalary && (
-                        <Chip>💴 {salaryLabel(profile.goalSalary) || "—"}</Chip>
+                        <Chip>{salaryLabel(profile.goalSalary) || "—"}</Chip>
                       )}
                     </div>
                   ) : (
-                    <span className="text-[11px] text-ink-faint">未設定</span>
+                    <span className="text-[13px] text-ink-faint">未設定</span>
                   )}
                 </div>
               </div>
@@ -233,14 +232,14 @@ export function ProfileView({
                 withTooltip={false}
               />
             </div>
-            <p className="text-[10px] text-ink-faint leading-relaxed mb-4">
+            <p className="text-[12px] text-ink-faint leading-relaxed mb-4">
               Lv は <strong>国・業界・企業・職種</strong> のうち、最も多くの
               種類を経験している軸の数で上がります(例: 同じ会社でも職種が
               変わると Lv.2 へ)。
             </p>
             <div className="space-y-5">
               {profile.career.length === 0 ? (
-                <p className="text-[12px] text-ink-faint">
+                <p className="text-[14px] text-ink-faint">
                   まだステップが登録されていません。
                 </p>
               ) : (
@@ -255,18 +254,18 @@ export function ProfileView({
                 profile.goalRole) && (
                 <div className="river-step">
                   <div className="river-dot future" />
-                  <div className="bg-cream border border-dashed border-ink/30 rounded-3xl p-4">
+                  <div className="bg-cream border border-ink/30 rounded-xl p-4">
                     <div className="flex items-center justify-between mb-2">
                       <div className="flex items-center gap-2">
                         <span className="display font-bold text-[16px] text-ink-faint">
                           ?
                         </span>
-                        <span className="text-[11px] text-blue font-bold uppercase tracking-wider">
+                        <span className="text-[13px] text-blue font-bold ">
                           志望中
                         </span>
                       </div>
                     </div>
-                    <p className="font-bold text-[14px] text-ink">
+                    <p className="font-bold text-[16px] text-ink">
                       {[
                         countryLabel(profile.goalCountry).replace(/^\S+\s/, ""),
                         industryLabel(profile.goalIndustry) ||
@@ -277,7 +276,7 @@ export function ProfileView({
                         .join(" · ")}
                     </p>
                     {profile.goalSalary && (
-                      <p className="text-[11px] text-ink-soft mt-1">
+                      <p className="text-[13px] text-ink-soft mt-1">
                         目標年収: {salaryLabel(profile.goalSalary)}
                       </p>
                     )}
@@ -291,10 +290,10 @@ export function ProfileView({
           {profile.ccAvailable && profile.ccTopics && (
             <section className="mt-10 rise" style={{ animationDelay: "0.16s" }}>
               <h2 className="display font-bold text-[22px] leading-tight text-ink mb-3">
-                ☕ 相談できる内容
+                相談できる内容
               </h2>
-              <div className="bg-paper border border-ink/10 rounded-3xl p-4 shadow-pop-sm">
-                <p className="text-[13px] text-ink leading-relaxed whitespace-pre-line">
+              <div className="bg-paper border border-ink/10 rounded-xl p-4">
+                <p className="text-[15px] text-ink leading-relaxed whitespace-pre-line">
                   {profile.ccTopics}
                 </p>
               </div>
@@ -306,13 +305,13 @@ export function ProfileView({
             profile.businessSkills.length > 0) && (
             <section className="mt-10 rise" style={{ animationDelay: "0.2s" }}>
               <h2 className="display font-bold text-[22px] leading-tight text-ink mb-3">
-                🧠 スキル
+                スキル
               </h2>
               <div className="flex flex-wrap gap-1.5">
                 {[...profile.techSkills, ...profile.businessSkills].map((s) => (
                   <span
                     key={s}
-                    className="text-[11px] px-2 py-0.5 rounded-full border bg-cream text-ink-soft border-ink/15 font-bold"
+                    className="text-[13px] px-2 py-0.5 rounded-full border bg-cream text-ink-soft border-ink/15 font-bold"
                   >
                     #{s}
                   </span>
@@ -322,10 +321,10 @@ export function ProfileView({
           )}
 
           <section className="mt-10 mb-20 text-center">
-            <div className="display text-[10px] uppercase tracking-[0.32em] text-ink-faint">
+            <div className="display text-[12px] text-ink-faint">
               X Border Hub
             </div>
-            <div className="serif-it text-[14px] text-ink-soft mt-1">
+            <div className="text-[16px] text-ink-soft mt-1">
               crossing borders, one career at a time.
             </div>
           </section>
@@ -346,7 +345,7 @@ export function ProfileView({
 
 function Chip({ children }: { children: React.ReactNode }) {
   return (
-    <span className="text-[11px] px-2 py-0.5 bg-blue-soft border border-blue/30 rounded-full font-bold text-blue-deep">
+    <span className="text-[13px] px-2 py-0.5 bg-blue-soft border border-blue/30 rounded-full font-bold text-blue-deep">
       {children}
     </span>
   );
@@ -358,7 +357,7 @@ function RiverStep({ step }: { step: CareerStep }) {
       <div className={`river-dot ${step.current ? "major" : ""}`} />
       <div className="pass p-4 relative">
         {step.current && (
-          <div className="absolute -top-2 -right-2 bg-blue text-cream text-[8px] font-bold px-2 py-1 rounded border border-ink/20 uppercase tracking-widest shadow-pop-sm">
+          <div className="absolute -top-2 -right-2 bg-blue text-cream text-[12px] font-bold px-2 py-1 rounded border border-ink/20">
             現在
           </div>
         )}
@@ -368,23 +367,23 @@ function RiverStep({ step }: { step: CareerStep }) {
           >
             {COUNTRY_LABEL[step.country] ?? step.country ?? "—"}
           </span>
-          <span className="text-[10px] text-ink-faint font-bold">
+          <span className="text-[12px] text-ink-faint font-bold">
             {formatPeriod(step)}
           </span>
         </div>
-        <p className="font-bold text-[14px] text-ink">{step.company || "—"}</p>
-        <p className="text-[11px] text-ink-soft mt-0.5">
+        <p className="font-bold text-[16px] text-ink">{step.company || "—"}</p>
+        <p className="text-[13px] text-ink-soft mt-0.5">
           {[industryLabel(step.industry), roleLabel(step.role) || step.role]
             .filter(Boolean)
             .join(" · ") || "—"}
         </p>
         {step.salary && (
-          <p className="text-[11px] text-ink-soft mt-0.5">
-            💴 {salaryLabel(step.salary)}
+          <p className="text-[13px] text-ink-soft mt-0.5">
+            {salaryLabel(step.salary)}
           </p>
         )}
         {step.achievements && (
-          <p className="text-[11px] text-ink-soft mt-2 leading-relaxed border-t border-dashed border-ink/15 pt-2 whitespace-pre-line">
+          <p className="text-[13px] text-ink-soft mt-2 leading-relaxed border-t border-ink/15 pt-2 whitespace-pre-line">
             {step.achievements}
           </p>
         )}

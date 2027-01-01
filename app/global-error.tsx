@@ -18,8 +18,8 @@ export default function GlobalError({
     <html lang="ja">
       <body
         style={{
-          background: "#FAFAF7",
-          color: "#0A1F3D",
+          background: "#FFFFFF",
+          color: "#1B1F1D",
           fontFamily: "sans-serif",
           display: "flex",
           alignItems: "center",
@@ -29,7 +29,6 @@ export default function GlobalError({
         }}
       >
         <div style={{ textAlign: "center", padding: 24 }}>
-          <p style={{ fontSize: 40, margin: 0 }}>🛠</p>
           <h1 style={{ fontSize: 20, margin: "12px 0 6px" }}>
             問題が発生しました
           </h1>
@@ -40,7 +39,7 @@ export default function GlobalError({
             type="button"
             onClick={reset}
             style={{
-              background: "#0055A4",
+              background: "#1A4D2E",
               color: "#fff",
               border: 0,
               borderRadius: 999,

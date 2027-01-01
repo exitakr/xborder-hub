@@ -38,12 +38,12 @@ function DistTable({
   if (rows.length === 0) return null;
   const max = Math.max(...rows.map((r) => r.count), 1);
   return (
-    <div className="bg-paper border border-ink/10 rounded-2xl p-4">
-      <h3 className="display font-bold text-[14px] text-ink mb-3">{title}</h3>
+    <div className="bg-paper border border-ink/10 rounded-xl p-4">
+      <h3 className="display font-bold text-[16px] text-ink mb-3">{title}</h3>
       <div className="space-y-2">
         {rows.map((r) => (
           <div key={r.key} className="flex items-center gap-2">
-            <span className="text-[12px] font-bold text-ink w-[120px] flex-none">
+            <span className="text-[14px] font-bold text-ink w-[120px] flex-none">
               {labelFor(opts, r.key)}
             </span>
             <div className="flex-1 h-3 bg-ink/5 rounded-full overflow-hidden">
@@ -52,7 +52,7 @@ function DistTable({
                 style={{ width: `${Math.round((r.count / max) * 100)}%` }}
               />
             </div>
-            <span className="text-[11px] text-ink-soft w-10 text-right flex-none">
+            <span className="text-[13px] text-ink-soft w-10 text-right flex-none">
               {Math.round((r.count / Math.max(total, 1)) * 100)}%
             </span>
           </div>
@@ -135,7 +135,7 @@ export function SalarySeoPage({
       />
       <div className="max-w-3xl mx-auto space-y-6">
         {/* Breadcrumb */}
-        <nav className="text-[11px] text-ink-faint font-bold flex items-center gap-1.5 flex-wrap">
+        <nav className="text-[13px] text-ink-faint font-bold flex items-center gap-1.5 flex-wrap">
           <Link href="/salaries" className="hover:text-ink">年収データ</Link>
           <span>›</span>
           {role ? (
@@ -155,7 +155,7 @@ export function SalarySeoPage({
           <h1 className="display font-bold text-[24px] sm:text-[30px] leading-tight tracking-tight text-ink">
             {country.flag} {subject}の年収・生活コスト【2026年実データ】
           </h1>
-          <p className="text-[13px] text-ink-soft mt-2 leading-relaxed">
+          <p className="text-[15px] text-ink-soft mt-2 leading-relaxed">
             実際に{country.ja}で働く日本人が匿名で投稿した年収・家賃・ビザ・
             ワークライフバランスのデータです。転職・駐在・移住の検討にお役立てください。
           </p>
@@ -165,51 +165,50 @@ export function SalarySeoPage({
           <>
             {/* Stats header */}
             <div className="flex items-center gap-3 flex-wrap">
-              <span className="bg-ink text-cream font-bold text-[12px] px-3 py-1.5 rounded-full">
+              <span className="bg-ink text-cream font-bold text-[14px] px-3 py-1.5 rounded-full">
                 実データ {stats.n} 件
               </span>
               {stats.wlbAvg !== null && (
-                <span className="bg-paper border border-ink/10 text-ink font-bold text-[12px] px-3 py-1.5 rounded-full">
+                <span className="bg-paper border border-ink/10 text-ink font-bold text-[14px] px-3 py-1.5 rounded-full">
                   WLB満足度 {stats.wlbAvg} / 5
                 </span>
               )}
               {stats.lifeAvg !== null && (
-                <span className="bg-paper border border-ink/10 text-ink font-bold text-[12px] px-3 py-1.5 rounded-full">
+                <span className="bg-paper border border-ink/10 text-ink font-bold text-[14px] px-3 py-1.5 rounded-full">
                   生活満足度 {stats.lifeAvg} / 10
                 </span>
               )}
             </div>
 
             <div className="grid gap-3 sm:grid-cols-2">
-              <DistTable title="💰 年収レンジ分布" rows={stats.salary} opts={JPY_SALARY_OPTS} total={stats.n} />
-              <DistTable title="🏠 家賃レンジ分布" rows={stats.rent} opts={RENT_OPTS} total={stats.n} />
-              <DistTable title="🛂 ビザ種別" rows={stats.visa} opts={VISA_OPTS} total={stats.n} />
+              <DistTable title="年収レンジ分布" rows={stats.salary} opts={JPY_SALARY_OPTS} total={stats.n} />
+              <DistTable title="家賃レンジ分布" rows={stats.rent} opts={RENT_OPTS} total={stats.n} />
+              <DistTable title="ビザ種別" rows={stats.visa} opts={VISA_OPTS} total={stats.n} />
             </div>
 
-            <div className="bg-blue-soft/20 border border-blue/20 rounded-2xl p-5">
+            <div className="bg-blue-soft/20 border border-blue/20 rounded-xl p-5">
               <p className="display font-bold text-[15px] text-ink mb-1">
                 個別の詳細データ({stats.n}件)を全て見る
               </p>
-              <p className="text-[12px] text-ink-soft mb-3">
+              <p className="text-[14px] text-ink-soft mb-3">
                 自分の年収データを1件投稿すると、{country.ja}を含む全メンバーの
                 詳細データ(ボーナス・貯蓄率・労働時間・リモート頻度など)が閲覧できます。
               </p>
-              <Link href="/salaries" className="inline-block bg-ink text-cream font-bold text-[13px] px-5 py-2.5 rounded-full">
+              <Link href="/salaries" className="inline-block bg-ink text-cream font-bold text-[15px] px-5 py-2.5 rounded-full">
                 投稿して全データを見る →
               </Link>
             </div>
           </>
         ) : (
-          <div className="bg-paper border border-ink/10 rounded-2xl p-6 text-center">
-            <p className="text-3xl mb-2">📊</p>
+          <div className="bg-paper border border-ink/10 rounded-xl p-6 text-center">
             <p className="display font-bold text-[17px] text-ink">
               {subject}のデータ募集中(現在 {stats.n} 件)
             </p>
-            <p className="text-[12px] text-ink-soft mt-2 mb-4 leading-relaxed max-w-md mx-auto">
+            <p className="text-[14px] text-ink-soft mt-2 mb-4 leading-relaxed max-w-md mx-auto">
               5件以上集まり次第、年収・家賃・ビザの実データ集計をこのページで公開します。
               {country.ja}で働いた経験があれば、あなたの1件が最初の道しるべになります。
             </p>
-            <Link href="/salaries" className="inline-block bg-ink text-cream font-bold text-[13px] px-5 py-2.5 rounded-full">
+            <Link href="/salaries" className="inline-block bg-ink text-cream font-bold text-[15px] px-5 py-2.5 rounded-full">
               匿名で年収データを投稿する →
             </Link>
           </div>
@@ -220,17 +219,17 @@ export function SalarySeoPage({
           <h2 className="display font-bold text-[18px] text-ink">
             {country.ja}への転職・駐在を考えている日本人へ
           </h2>
-          <p className="text-[13px] text-ink-soft leading-relaxed">
+          <p className="text-[15px] text-ink-soft leading-relaxed">
             {country.ja}の駐在給料や現地採用の給与水準は、業界・職種・ビザ種別で大きく変わります。
             X Border Hub には{country.ja}で実際に働く日本人メンバーが在籍しており、
             気になる相手に Coffee Chat(1対1のオンライン相談)を申請して、
             転職活動・ビザ取得・生活立ち上げのリアルを直接聞くことができます。
           </p>
           <div className="flex gap-2 flex-wrap">
-            <Link href="/search" className="text-[12px] font-bold text-blue underline underline-offset-2">
+            <Link href="/search" className="text-[14px] font-bold text-blue underline underline-offset-2">
               {country.ja}のメンバーを探す →
             </Link>
-            <Link href="/threads" className="text-[12px] font-bold text-blue underline underline-offset-2">
+            <Link href="/threads" className="text-[14px] font-bold text-blue underline underline-offset-2">
               {country.ja}のスレッドを読む →
             </Link>
           </div>
@@ -241,15 +240,15 @@ export function SalarySeoPage({
           <h2 className="display font-bold text-[18px] text-ink">よくある質問</h2>
           {faq.map((f) => (
             <details key={f.q} className="bg-paper border border-ink/10 rounded-xl px-4 py-3">
-              <summary className="text-[13px] font-bold text-ink cursor-pointer">{f.q}</summary>
-              <p className="text-[12px] text-ink-soft mt-2 leading-relaxed">{f.a}</p>
+              <summary className="text-[15px] font-bold text-ink cursor-pointer">{f.q}</summary>
+              <p className="text-[14px] text-ink-soft mt-2 leading-relaxed">{f.a}</p>
             </details>
           ))}
         </section>
 
         {/* Internal links */}
         <section className="space-y-3 pt-2 border-t border-ink/10">
-          <h2 className="display font-bold text-[14px] text-ink">
+          <h2 className="display font-bold text-[16px] text-ink">
             {country.ja}の他の職種
           </h2>
           <div className="flex gap-1.5 flex-wrap">
@@ -257,7 +256,7 @@ export function SalarySeoPage({
               <Link
                 key={r.slug}
                 href={`/salaries/${country.slug}/${r.slug}`}
-                className="text-[11px] font-bold text-ink bg-cream border border-ink/10 rounded-full px-3 py-1 hover:border-ink"
+                className="text-[13px] font-bold text-ink bg-cream border border-ink/10 rounded-full px-3 py-1 hover:border-ink/40"
               >
                 {r.ja}
               </Link>
@@ -265,7 +264,7 @@ export function SalarySeoPage({
           </div>
           {role && (
             <>
-              <h2 className="display font-bold text-[14px] text-ink pt-1">
+              <h2 className="display font-bold text-[16px] text-ink pt-1">
                 他の国の{role.ja}
               </h2>
               <div className="flex gap-1.5 flex-wrap">
@@ -273,7 +272,7 @@ export function SalarySeoPage({
                   <Link
                     key={c.slug}
                     href={`/salaries/${c.slug}/${role.slug}`}
-                    className="text-[11px] font-bold text-ink bg-cream border border-ink/10 rounded-full px-3 py-1 hover:border-ink"
+                    className="text-[13px] font-bold text-ink bg-cream border border-ink/10 rounded-full px-3 py-1 hover:border-ink/40"
                   >
                     {c.flag} {c.ja}
                   </Link>

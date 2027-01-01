@@ -1,14 +1,7 @@
-import type { Metadata } from "next";
-import { loadTrendingThreads } from "@/lib/threads/trending";
-import { HomeClient } from "./home/HomeClient";
+export { default } from "./threads/page";
 
-export const metadata: Metadata = {
-  title: "ホーム — 今、世界で起きている動き",
+export const metadata = {
+  title: { absolute: "X Border Hub — 海外で働く前に、答え合わせができる場所" },
 };
 
 export const dynamic = "force-dynamic";
-
-export default async function RootPage() {
-  const trending = await loadTrendingThreads();
-  return <HomeClient trendingThreads={trending} />;
-}

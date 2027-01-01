@@ -10,13 +10,10 @@ const LAST_UPDATED = "2026 年 6 月 16 日";
 export default function TermsPage() {
   return (
     <>
-      <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
-        Legal
-      </p>
       <h1 className="display font-bold text-[28px] lg:text-[36px] leading-tight text-ink mt-1 mb-3">
         利用規約
       </h1>
-      <p className="text-[12px] text-ink-faint mb-8">
+      <p className="text-[14px] text-ink-faint mb-8">
         最終更新日: {LAST_UPDATED}
       </p>
 
@@ -250,7 +247,7 @@ export default function TermsPage() {
         </li>
       </ol>
 
-      <p className="text-[11px] text-ink-faint mt-12 border-t border-ink/10 pt-4 leading-relaxed">
+      <p className="text-[13px] text-ink-faint mt-12 border-t border-ink/10 pt-4 leading-relaxed">
         本規約は β 版です。本サービスは現時点では会員登録のみで全ての機能
         (スレッド投稿・コメント・Coffee Chat・年収データ閲覧)を無料で
         ご利用いただけます。将来的に求人広告等の B2B 機能を提供する場合、

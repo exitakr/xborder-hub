@@ -16,7 +16,7 @@ export function DeleteSampleButton({ onClick }: { onClick: () => void }) {
           onClick();
         }
       }}
-      className="absolute -top-2 -right-2 z-10 w-6 h-6 rounded-full bg-plum text-cream border border-ink flex items-center justify-center shadow-pop-sm"
+      className="absolute top-2 right-0 z-10 w-8 h-8 rounded-full bg-cream text-ink-soft border border-ink/15 flex items-center justify-center"
       aria-label="サンプルを削除"
       title="管理者: このサンプルを削除"
     >

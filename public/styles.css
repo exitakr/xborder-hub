@@ -1,59 +1,56 @@
 /*
  * X Border Hub — design tokens.
  *
- * v2 refresh (CORE / openmoney aesthetic):
- *  - warm-white background instead of cream/paper
- *  - 1px hairline borders in ink/8–15 (replaces 1.5px solid ink)
- *  - soft layered shadows (replaces 4px offset "pop" stickers)
- *  - no noise / grain overlay
- *  - rounded, calmer buttons
- *  - same class names so component markup keeps working
+ * 白 #FFFFFF / 墨 #1B1F1D / 深緑 #1A4D2E の 3 色。深緑は「新着・リンク・主要な
+ * 操作」だけに使う。区切りは影や枠ではなく罫線と余白で付ける。
+ * 書体は IBM Plex Sans JP のみ。本文 16px / 行間 1.8、最小 12px。
  */
 
 :root {
   color-scheme: light;
-  --xb-bg:           #FAFAF7;     /* warm white   */
+  --xb-bg:           #FFFFFF;     /* warm white   */
   --xb-surface:      #FFFFFF;     /* card surface */
-  --xb-paper:        #F4F5F7;     /* secondary tint */
-  --xb-ink:          #0A1F3D;
-  --xb-ink-soft:     #475569;
-  --xb-ink-faint:    #94A3B8;
-  --xb-blue:         #0055A4;
-  --xb-blue-deep:    #003C7A;
-  --xb-blue-soft:    #E5EEF8;
-  --xb-border:       rgba(10,31,61,0.10);
-  --xb-border-soft:  rgba(10,31,61,0.06);
-  --xb-border-bold:  rgba(10,31,61,0.18);
+  --xb-paper:        #F4F5F4;     /* secondary tint */
+  --xb-ink:          #1B1F1D;
+  --xb-ink-soft:     #5F6361;
+  --xb-ink-faint:    #6F7371;
+  --xb-blue:         #1A4D2E;
+  --xb-blue-deep:    #1A4D2E;
+  --xb-blue-soft:    #E8EDE9;
+  --xb-border:       rgba(27,31,29,0.10);
+  --xb-border-soft:  rgba(27,31,29,0.06);
+  --xb-border-bold:  rgba(27,31,29,0.18);
   --xb-radius-card:  16px;
   --xb-radius-pill:  999px;
 }
 
 html, body {
+  font-size: 16px; line-height: 1.8;
   background: var(--xb-bg) !important;
   color: var(--xb-ink) !important;
 }
 body {
-  font-family: 'Manrope', 'Zen Kaku Gothic New', sans-serif;
+  font-family: var(--font-plex), 'Hiragino Sans', sans-serif;
   -webkit-font-smoothing: antialiased;
 }
-.display { font-family: 'Bricolage Grotesque', 'Zen Kaku Gothic New', sans-serif; letter-spacing: -0.02em; }
-.serif-it { font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400; letter-spacing: -0.01em; }
+.display { font-family: var(--font-plex), 'Hiragino Sans', sans-serif; letter-spacing: 0; }
+
 
 /* ============== Color tokens ============== */
 
-.text-cream { color: #FAFAF7; } .bg-cream { background-color: #FAFAF7; }
-.text-paper { color: #F4F5F7; } .bg-paper { background-color: #F4F5F7; }
-.text-ink   { color: #0A1F3D; } .bg-ink   { background-color: #0A1F3D; }
-.text-ink-soft  { color: #475569; }
-.text-ink-faint { color: #94A3B8; }
-.text-blue        { color: #0055A4; } .bg-blue        { background-color: #0055A4; }
-.text-blue-deep   { color: #003C7A; } .bg-blue-deep   { background-color: #003C7A; }
-.text-blue-bright { color: #2E7BE8; } .bg-blue-bright { background-color: #2E7BE8; }
-.text-blue-soft   { color: #E5EEF8; } .bg-blue-soft   { background-color: #E5EEF8; }
-.text-jade        { color: #4ECDC4; } .bg-jade        { background-color: #4ECDC4; }
-.text-jade-deep   { color: #1FA89E; } .bg-jade-deep   { background-color: #1FA89E; }
-.text-mustard     { color: #FFC93C; } .bg-mustard     { background-color: #FFC93C; }
-.text-plum        { color: #6B4F8E; } .bg-plum        { background-color: #6B4F8E; }
+.text-cream { color: #FFFFFF; } .bg-cream { background-color: #FFFFFF; }
+.text-paper { color: #F4F5F4; } .bg-paper { background-color: #F4F5F4; }
+.text-ink   { color: #1B1F1D; } .bg-ink   { background-color: #1B1F1D; }
+.text-ink-soft  { color: #5F6361; }
+.text-ink-faint { color: #6F7371; }
+.text-blue        { color: #1A4D2E; } .bg-blue        { background-color: #1A4D2E; }
+.text-blue-deep   { color: #1A4D2E; } .bg-blue-deep   { background-color: #1A4D2E; }
+.text-blue-bright { color: #1A4D2E; } .bg-blue-bright { background-color: #1A4D2E; }
+.text-blue-soft   { color: #E8EDE9; } .bg-blue-soft   { background-color: #E8EDE9; }
+.text-jade        { color: #DCE4DE; } .bg-jade        { background-color: #DCE4DE; }
+.text-jade-deep   { color: #1A4D2E; } .bg-jade-deep   { background-color: #1A4D2E; }
+.text-mustard     { color: #DCE4DE; } .bg-mustard     { background-color: #DCE4DE; }
+.text-plum        { color: #5F6361; } .bg-plum        { background-color: #5F6361; }
 
 /* Border-ink is now a hairline ink tint, not a solid stamp. */
 .border-ink { border-color: var(--xb-border); }
@@ -61,10 +58,6 @@ body {
 /* ============== Shadows ============== */
 /* The "pop" name is kept so existing TSX keeps compiling, but each one
  * resolves to a calm, layered shadow. */
-.shadow-pop      { box-shadow: 0 1px 2px rgba(10,31,61,0.06), 0 1px 3px rgba(10,31,61,0.04); }
-.shadow-pop-sm   { box-shadow: 0 1px 2px rgba(10,31,61,0.05); }
-.shadow-pop-blue { box-shadow: 0 6px 18px rgba(0,85,164,0.18); }
-.shadow-pop-lg   { box-shadow: 0 4px 14px rgba(10,31,61,0.08), 0 1px 3px rgba(10,31,61,0.04); }
 
 /* ============== Grain texture: disabled ============== */
 .noise::before { content: none; }
@@ -93,17 +86,16 @@ body {
   border: 1px solid var(--xb-border);
   border-radius: 14px;
   position: relative;
-  box-shadow: 0 1px 2px rgba(10,31,61,0.04);
 }
 .pass::before, .pass::after { content: none; } /* punch-outs removed in v2 */
 
 /* Highlight underline — kept subtle; only used on big serif accents */
 .u-blue {
-  background-image: linear-gradient(180deg, transparent 60%, rgba(0,85,164,0.18) 60%, rgba(0,85,164,0.18) 92%, transparent 92%);
+  
   padding: 0 0.05em;
 }
 .u-mustard {
-  background-image: linear-gradient(180deg, transparent 60%, rgba(255,201,60,0.42) 60%, rgba(255,201,60,0.42) 92%, transparent 92%);
+  
   padding: 0 0.05em;
 }
 
@@ -128,14 +120,13 @@ body {
 }
 .result-card:hover {
   border-color: var(--xb-border-bold);
-  box-shadow: 0 4px 14px rgba(10,31,61,0.06);
 }
 
 /* ============== Modal ============== */
 .modal-overlay {
   position: fixed; inset: 0;
-  background: rgba(10,31,61,0.45);
-  backdrop-filter: blur(6px);
+  background: rgba(27,31,29,0.45);
+  
   z-index: 100;
   opacity: 0; pointer-events: none;
   transition: opacity 0.25s;
@@ -162,7 +153,7 @@ body {
     transform: translate(-50%, -50%) scale(0.96);
     border-radius: 18px;
     border: 1px solid var(--xb-border);
-    box-shadow: 0 24px 60px rgba(10,31,61,0.18), 0 2px 4px rgba(10,31,61,0.06);
+    box-shadow: 0 24px 60px rgba(27,31,29,0.18), 0 2px 4px rgba(27,31,29,0.06);
     max-height: 85vh;
     padding: 16px 0 28px;
   }
@@ -180,22 +171,22 @@ body {
 }
 .opt:hover { background: var(--xb-paper); }
 .opt.selected { background: var(--xb-ink); color: #fff; }
-.opt.selected .opt-count { color: #FFC93C; }
+.opt.selected .opt-count { color: #DCE4DE; }
 
 /* ============== Search input ============== */
 .search-input {
   background: var(--xb-surface);
   border: 1px solid var(--xb-border);
   border-radius: 12px;
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 700;
+  font-family: var(--font-plex), 'Hiragino Sans', sans-serif;
+  font-weight: 600;
   color: var(--xb-ink);
   transition: border-color 0.15s, box-shadow 0.15s;
   cursor: pointer;
 }
 .search-input:hover, .search-input:focus {
   border-color: var(--xb-ink);
-  box-shadow: 0 0 0 3px rgba(10,31,61,0.06);
+  box-shadow: 0 0 0 3px rgba(27,31,29,0.06);
   outline: none;
 }
 .search-input.filled { background: var(--xb-ink); color: #fff; }
@@ -208,22 +199,22 @@ body {
   background: var(--xb-surface);
   border: 1px solid var(--xb-border);
   border-radius: 12px;
-  font-family: 'Manrope', 'Zen Kaku Gothic New', sans-serif;
-  font-weight: 500; font-size: 14px;
+  font-family: var(--font-plex), 'Hiragino Sans', sans-serif;
+  font-weight: 400; font-size: 16px;
   color: var(--xb-ink); outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 .field:focus {
   border-color: var(--xb-blue);
-  box-shadow: 0 0 0 3px rgba(0,85,164,0.15);
+  box-shadow: 0 0 0 3px rgba(26,77,46,0.15);
 }
 .field::placeholder { color: var(--xb-ink-faint); font-weight: 400; }
 textarea.field { resize: vertical; min-height: 96px; }
 
 .label {
   display: block;
-  font-size: 11px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.14em;
+  font-size: 14px; font-weight: 600;
+  
   color: var(--xb-ink-soft);
   margin-bottom: 6px;
 }
@@ -238,9 +229,8 @@ textarea.field { resize: vertical; min-height: 96px; }
   background: var(--xb-blue);
   border-radius: 8px;
   display: flex; align-items: center; justify-content: center;
-  color: #fff; font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800; font-size: 16px;
-  box-shadow: 0 1px 2px rgba(10,31,61,0.10);
+  color: #fff; font-family: var(--font-plex), 'Hiragino Sans', sans-serif;
+  font-weight: 600; font-size: 16px;
   position: relative;
   flex-shrink: 0;
 }
@@ -250,7 +240,6 @@ textarea.field { resize: vertical; min-height: 96px; }
   width: 52px; height: 52px;
   border-radius: 12px;
   font-size: 24px;
-  box-shadow: 0 2px 6px rgba(10,31,61,0.12);
 }
 
 /* Section divider */
@@ -277,8 +266,8 @@ textarea.field { resize: vertical; min-height: 96px; }
   background: var(--xb-ink); color: #fff;
   border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
-  font-family: 'Bricolage Grotesque', sans-serif;
-  font-weight: 800; font-size: 14px;
+  font-family: var(--font-plex), 'Hiragino Sans', sans-serif;
+  font-weight: 600; font-size: 14px;
   flex-shrink: 0;
 }
 
@@ -289,12 +278,11 @@ textarea.field { resize: vertical; min-height: 96px; }
   background: var(--xb-ink); color: #fff;
   border: none;
   border-radius: var(--xb-radius-pill);
-  font-weight: 700; font-size: 14px;
-  box-shadow: 0 1px 2px rgba(10,31,61,0.18), 0 4px 12px rgba(10,31,61,0.10);
+  font-weight: 600; font-size: 14px;
   transition: transform 0.12s, box-shadow 0.12s, background 0.12s;
   cursor: pointer;
 }
-.btn-primary:hover  { background: #142E55; box-shadow: 0 2px 4px rgba(10,31,61,0.22), 0 8px 16px rgba(10,31,61,0.12); }
+.btn-primary:hover  { background: #123721; }
 .btn-primary:active { transform: translateY(1px); }
 .btn-primary:disabled { background: var(--xb-ink-faint); box-shadow: none; cursor: not-allowed; }
 
@@ -304,8 +292,7 @@ textarea.field { resize: vertical; min-height: 96px; }
   background: var(--xb-surface); color: var(--xb-ink);
   border: 1px solid var(--xb-border);
   border-radius: var(--xb-radius-pill);
-  font-weight: 700; font-size: 14px;
-  box-shadow: 0 1px 2px rgba(10,31,61,0.04);
+  font-weight: 600; font-size: 14px;
   transition: border-color 0.12s, background 0.12s;
   cursor: pointer;
 }
@@ -317,7 +304,7 @@ textarea.field { resize: vertical; min-height: 96px; }
   background: var(--xb-surface); color: var(--xb-ink);
   border: 1px solid var(--xb-border);
   border-radius: 12px;
-  font-weight: 700; font-size: 13px;
+  font-weight: 600; font-size: 15px;
   transition: border-color 0.12s, background 0.12s;
   cursor: pointer;
 }
@@ -396,21 +383,12 @@ details[open] .faq-arrow { transform: rotate(45deg); }
 }
 
 /* ============== Auth card ============== */
-.auth-card {
-  background: var(--xb-surface);
-  border: 1px solid var(--xb-border);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 4px 14px rgba(10,31,61,0.06);
-}
-@media (min-width: 768px) {
-  .auth-card { padding: 36px; }
-}
+.auth-card { max-width: 26rem; }
 
 /* Salary mosaic */
 .mosaic {
   display: inline-block;
-  background: linear-gradient(110deg, #E2E5EA 0%, #F0F2F5 50%, #E2E5EA 100%);
+  background: #E4E6E4;
   color: transparent !important;
   border-radius: 4px;
   user-select: none;
@@ -425,16 +403,14 @@ details[open] .faq-arrow { transform: rotate(45deg); }
   gap: 4px;
   padding: 3px 8px;
   border-radius: 999px;
-  font-size: 10px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  font-size: 12px;
+  font-weight: 600;
   border: 1px solid;
 }
-.status-pending   { background: rgba(255,201,60,0.16);  color: #8A6500; border-color: rgba(255,201,60,0.45); }
-.status-approved  { background: rgba(78,205,196,0.16);  color: #0F7068; border-color: rgba(78,205,196,0.45); }
-.status-completed { background: rgba(0,85,164,0.10);    color: #003C7A; border-color: rgba(0,85,164,0.30); }
-.status-rejected  { background: rgba(10,31,61,0.06);    color: #475569; border-color: var(--xb-border); }
+.status-pending   { background: #fff; color: #1B1F1D; border-color: rgba(27,31,29,0.35); }
+.status-approved  { background: #1A4D2E; color: #fff; border-color: #1A4D2E; }
+.status-completed { background: #E8EDE9; color: #1A4D2E; border-color: #E8EDE9; }
+.status-rejected  { background: #F4F5F4; color: #5F6361; border-color: #F4F5F4; }
 
 /* Vote buttons (good/bad) */
 .vote-btn {
@@ -446,14 +422,14 @@ details[open] .faq-arrow { transform: rotate(45deg); }
   border: 1px solid var(--xb-border);
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--xb-ink);
   cursor: pointer;
   transition: border-color 0.15s, background 0.15s, color 0.15s;
 }
 .vote-btn:hover { border-color: var(--xb-ink); }
-.vote-btn.voted-up   { background: #E7F8F2; color: #0F7068; border-color: rgba(31,168,158,0.45); }
-.vote-btn.voted-down { background: #F2EAF6; color: #4B3475; border-color: rgba(107,79,142,0.40); }
+.vote-btn.voted-up   { color: #1A4D2E; border-color: #1A4D2E; }
+.vote-btn.voted-down { color: #1B1F1D; border-color: #1B1F1D; }
 
 /* Thread card */
 .thread-card {
@@ -461,14 +437,12 @@ details[open] .faq-arrow { transform: rotate(45deg); }
   border: 1px solid var(--xb-border);
   border-radius: 14px;
   padding: 14px;
-  box-shadow: 0 1px 2px rgba(10,31,61,0.04);
   transition: border-color 0.15s, box-shadow 0.15s;
   cursor: pointer;
   display: block;
 }
 .thread-card:hover {
   border-color: var(--xb-border-bold);
-  box-shadow: 0 4px 14px rgba(10,31,61,0.06);
 }
 
 /* Chat bubble */
@@ -476,8 +450,8 @@ details[open] .faq-arrow { transform: rotate(45deg); }
   max-width: 75%;
   padding: 10px 14px;
   border-radius: 16px;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: 16px;
+  line-height: 1.7;
   word-break: break-word;
 }
 .chat-me {
@@ -506,7 +480,6 @@ details[open] .faq-arrow { transform: rotate(45deg); }
   border: 1px solid var(--xb-border);
   border-radius: 14px;
   padding: 18px;
-  box-shadow: 0 1px 2px rgba(10,31,61,0.04);
 }
 .side-nav-link {
   display: flex;
@@ -514,8 +487,8 @@ details[open] .faq-arrow { transform: rotate(45deg); }
   gap: 12px;
   padding: 9px 12px;
   border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--xb-ink-soft);
   transition: background 0.12s, color 0.12s;
 }
