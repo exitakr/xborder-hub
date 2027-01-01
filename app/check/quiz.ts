@@ -24,17 +24,17 @@ export type Question = {
 
 // Curated chip subsets — values MUST match compensation_data / options.ts
 const COUNTRY_CHOICES: Choice[] = [
-  { v: "Japan", label: "日本" },
-  { v: "Singapore", label: "シンガポール" },
-  { v: "United States", label: "アメリカ" },
-  { v: "United Kingdom", label: "イギリス" },
-  { v: "Australia", label: "オーストラリア" },
-  { v: "Germany", label: "ドイツ" },
-  { v: "Canada", label: "カナダ" },
-  { v: "Hong Kong", label: "香港" },
-  { v: "Thailand", label: "タイ" },
-  { v: "United Arab Emirates", label: "UAE" },
-  { v: "Other", label: "その他" },
+  { v: "Japan", label: "🇯🇵 日本" },
+  { v: "Singapore", label: "🇸🇬 シンガポール" },
+  { v: "United States", label: "🇺🇸 アメリカ" },
+  { v: "United Kingdom", label: "🇬🇧 イギリス" },
+  { v: "Australia", label: "🇦🇺 オーストラリア" },
+  { v: "Germany", label: "🇩🇪 ドイツ" },
+  { v: "Canada", label: "🇨🇦 カナダ" },
+  { v: "Hong Kong", label: "🇭🇰 香港" },
+  { v: "Thailand", label: "🇹🇭 タイ" },
+  { v: "United Arab Emirates", label: "🇦🇪 UAE" },
+  { v: "Other", label: "🌏 その他" },
 ];
 
 const INDUSTRY_CHOICES: Choice[] = [

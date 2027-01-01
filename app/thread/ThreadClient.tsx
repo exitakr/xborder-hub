@@ -3,16 +3,13 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CATEGORIES, ROLES } from "@/app/threads/data";
+import { CATEGORIES, LABELS, ROLES } from "@/app/threads/data";
 import {
   addCommentAction,
   deleteThreadAction,
   toggleReactionAction,
   updateThreadAction,
 } from "./actions";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { toast } from "@/components/ui/Toast";
-import { markThreadRead } from "@/lib/threads/readState";
 import type { DisplayComment, DisplayThread } from "@/lib/threads/queries";
 
 type VoteState = "up" | "down" | null;
@@ -50,25 +47,12 @@ export function ThreadClient({
   const [editPending, startEdit] = useTransition();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deletePending, startDelete] = useTransition();
+  const [deleteToast, setDeleteToast] = useState(false);
   const [editedJustNow, setEditedJustNow] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const isPersisted = UUID_RE.test(thread.id);
   const isEdited = thread.edited || editedJustNow;
-
-  // 前回開いた時刻より後のコメントに印を付ける。返信数が変わったら既読も更新する
-  const [lastSeen, setLastSeen] = useState<number | null>(null);
-  const firstOpen = useRef(true);
-  useEffect(() => {
-    if (!isPersisted) return;
-    const prev = markThreadRead(thread.id, thread.replies);
-    if (firstOpen.current) {
-      firstOpen.current = false;
-      setLastSeen(prev);
-    }
-  }, [isPersisted, thread.id, thread.replies]);
-  const isNew = (c: DisplayComment) =>
-    lastSeen !== null && new Date(c.createdAt).getTime() > lastSeen;
 
   // Close the 3-dot menu when the user clicks outside it.
   useEffect(() => {
@@ -101,7 +85,6 @@ export function ThreadClient({
       if (res.ok) {
         setEditOpen(false);
         setEditedJustNow(true);
-        toast("編集を保存しました");
         router.refresh();
       } else {
         setEditError(res.error);
@@ -114,8 +97,10 @@ export function ThreadClient({
       const res = await deleteThreadAction({ threadId: thread.id });
       if (res.ok) {
         setConfirmDelete(false);
-        toast("投稿を削除しました");
-        router.push("/threads");
+        setDeleteToast(true);
+        // Brief toast then navigate to the list. revalidatePath() on the
+        // server makes /threads reflect the deletion immediately.
+        setTimeout(() => router.push("/threads"), 1100);
       } else {
         setEditError(res.error);
         setConfirmDelete(false);
@@ -214,7 +199,6 @@ export function ThreadClient({
       if (res.ok) {
         setComment("");
         setReplyTo(null);
-        toast(replyTo ? "返信しました" : "コメントしました");
         router.refresh();
       } else {
         setError(res.error);
@@ -224,7 +208,7 @@ export function ThreadClient({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-cream border-b border-ink/10">
+      <header className="sticky top-0 z-40 bg-paper border-b border-ink/10">
         <div className="container-app py-3 flex items-center gap-3">
           <Link
             href="/threads"
@@ -242,8 +226,15 @@ export function ThreadClient({
               <path d="M19 12H5M12 19l-7-7 7-7" />
             </svg>
           </Link>
-          <div className="flex-1 min-w-0 text-[15px] text-ink-soft truncate">
-            {headerSubtitle}
+          <div className="flex-1 min-w-0">
+            <div className="display font-bold text-[15px] tracking-tight text-ink leading-tight">
+              投稿
+            </div>
+            {headerSubtitle && (
+              <div className="text-[11px] text-ink-soft truncate">
+                {headerSubtitle}
+              </div>
+            )}
           </div>
           <button
             type="button"
@@ -263,9 +254,9 @@ export function ThreadClient({
               }
               try {
                 await navigator.clipboard.writeText(url);
-                toast("URLをコピーしました");
+                alert("スレッドの URL をコピーしました");
               } catch {
-                toast(url);
+                alert(url);
               }
             }}
             className="w-8 h-8 flex items-center justify-center text-ink-soft flex-shrink-0"
@@ -288,13 +279,15 @@ export function ThreadClient({
         </div>
       </header>
 
-      <main className="min-h-screen pb-32">
+      <main className="bg-paper min-h-screen pb-32">
         <div className="max-w-2xl mx-auto">
           {/* Original post */}
           <article className="px-5 py-5 border-b border-ink/10">
             <div className="relative">
               <AuthorLine
                 label={thread.authorLabel}
+                handle={thread.authorHandle}
+                verified={thread.authorVerified}
                 posted={thread.posted}
                 edited={isEdited}
                 showMenu={isAuthor && isPersisted}
@@ -303,14 +296,14 @@ export function ThreadClient({
               {menuOpen && (
                 <div
                   ref={menuRef}
-                  className="absolute right-0 top-6 z-30 bg-cream border border-ink/15 rounded-xl overflow-hidden w-32"
+                  className="absolute right-0 top-6 z-30 bg-paper border border-ink rounded-xl shadow-pop overflow-hidden w-32"
                 >
                   <button
                     type="button"
                     onClick={openEdit}
-                    className="w-full text-left px-3 py-2 text-[14px] font-bold text-ink hover:bg-cream"
+                    className="w-full text-left px-3 py-2 text-[12px] font-bold text-ink hover:bg-cream"
                   >
-                    編集
+                    ✎ 編集
                   </button>
                   <button
                     type="button"
@@ -318,25 +311,24 @@ export function ThreadClient({
                       setMenuOpen(false);
                       setConfirmDelete(true);
                     }}
-                    className="w-full text-left px-3 py-2 text-[14px] font-bold form-error hover:bg-cream border-t border-ink/10"
+                    className="w-full text-left px-3 py-2 text-[12px] font-bold text-red-600 hover:bg-cream border-t border-ink/10"
                   >
-                    削除
+                    🗑 削除
                   </button>
                 </div>
               )}
             </div>
-            <h1 className="font-bold text-[22px] lg:text-[26px] text-ink leading-[1.5] mt-3">
+            <h1 className="display font-bold text-[19px] lg:text-[22px] text-ink leading-snug mt-3">
               {thread.title}
             </h1>
-            <p className="text-[16px] leading-[1.8] text-ink whitespace-pre-line break-words mt-3">
+            <p className="text-[14px] text-ink leading-relaxed whitespace-pre-line mt-2">
               {thread.body}
             </p>
 
-            <Reactions
-              up={(isPersisted ? thread.ups : 0) + (postVote === "up" ? 1 : 0)}
-              down={
-                (isPersisted ? thread.downs : 0) + (postVote === "down" ? 1 : 0)
-              }
+            <ReactionBar
+              up={thread.ups + (postVote === "up" ? 1 : 0)}
+              down={thread.downs + (postVote === "down" ? 1 : 0)}
+              replies={thread.replies}
               voted={postVote}
               onUp={() => togglePostVote("up")}
               onDown={() => togglePostVote("down")}
@@ -344,63 +336,48 @@ export function ThreadClient({
             />
           </article>
 
-          <h2 className="px-5 pt-6 pb-4 text-[15px] font-bold text-ink">
-            返信 {comments.length}
-          </h2>
+          {/* Comments header — mirrors the "最新コメント" divider */}
+          <div className="px-5 pt-5 pb-3">
+            <p className="text-[10px] uppercase tracking-[0.22em] text-ink-faint font-bold">
+              最新コメント
+            </p>
+          </div>
 
           {/* Comments */}
-          <div className="px-5">
+          <div className="px-5 space-y-5">
             {topLevel.length === 0 && (
-              <EmptyState
-                title={
-                  isPersisted
-                    ? "まだ返信がありません"
-                    : "これは見本のスレッドです"
-                }
-                body={
-                  isPersisted
-                    ? "似た経験や、少し知っていることだけでも役に立ちます。"
-                    : "実際の投稿ではないため、返信は保存されません。"
-                }
-              >
-                {isPersisted ? (
-                  <button type="button" onClick={focusInput}>
-                    最初の返信を書く
-                  </button>
-                ) : (
-                  <Link href="/threads">スレッド一覧に戻る</Link>
-                )}
-              </EmptyState>
+              <div className="py-10 text-center">
+                <p className="text-2xl mb-1">💬</p>
+                <p className="display font-bold text-[14px] text-ink">
+                  まだコメントがありません
+                </p>
+                <p className="text-[11px] text-ink-soft mt-1">
+                  最初のコメントを書いてみましょう。
+                </p>
+              </div>
             )}
             {topLevel.map((c) => {
               const replies = repliesBy.get(c.id) ?? [];
               return (
-                <div key={c.id} className="border-t border-ink/15 py-5">
+                <div key={c.id} className="space-y-3">
                   <CommentRow
                     c={c}
-                    isNew={isNew(c)}
-                    isOp={c.authorHandle === thread.authorHandle}
                     voted={commentVotes[c.id] ?? null}
                     onUp={() => toggleCommentVote(c.id, "up")}
                     onDown={() => toggleCommentVote(c.id, "down")}
                     onReply={() => startReply(c)}
                   />
-                  {replies.length > 0 && (
-                    <div className="mt-4 ml-1 pl-4 border-l-2 border-ink/15 space-y-5">
-                      {replies.map((r) => (
-                        <CommentRow
-                          key={r.id}
-                          c={r}
-                          isNew={isNew(r)}
-                          isOp={r.authorHandle === thread.authorHandle}
-                          voted={commentVotes[r.id] ?? null}
-                          onUp={() => toggleCommentVote(r.id, "up")}
-                          onDown={() => toggleCommentVote(r.id, "down")}
-                          onReply={() => startReply(c)}
-                        />
-                      ))}
+                  {replies.map((r) => (
+                    <div key={r.id} className="pl-8">
+                      <CommentRow
+                        c={r}
+                        voted={commentVotes[r.id] ?? null}
+                        onUp={() => toggleCommentVote(r.id, "up")}
+                        onDown={() => toggleCommentVote(r.id, "down")}
+                        onReply={() => startReply(c)}
+                      />
                     </div>
-                  )}
+                  ))}
                 </div>
               );
             })}
@@ -409,10 +386,10 @@ export function ThreadClient({
       </main>
 
       {/* Comment input — fixed at bottom, matches screenshot footer */}
-      <div className="fixed bottom-0 left-0 right-0 pb-[env(safe-area-inset-bottom)] bg-cream border-t border-ink/10 z-40">
+      <div className="fixed bottom-0 left-0 right-0 bg-paper border-t border-ink/10 z-40">
         <div className="max-w-2xl mx-auto px-4 py-3">
           {replyTo && (
-            <div className="flex items-center justify-between text-[13px] text-ink-soft mb-1.5">
+            <div className="flex items-center justify-between text-[11px] text-ink-soft mb-1.5">
               <span>
                 <span className="font-bold">{replyTo.authorLabel}</span> に返信
               </span>
@@ -426,7 +403,7 @@ export function ThreadClient({
             </div>
           )}
           {error && (
-            <p className="text-[13px] font-bold form-error mb-1.5">{error}</p>
+            <p className="text-[11px] font-bold text-red-600 mb-1.5">{error}</p>
           )}
           <div className="flex items-center gap-2">
             <textarea
@@ -442,16 +419,16 @@ export function ThreadClient({
                 }
               }}
               placeholder={
-                isLoggedIn ? "返信を書く" : "返信するにはログイン"
+                isLoggedIn ? "コメントを追加" : "コメントするにはログイン"
               }
-              className="flex-1 px-4 py-2.5 bg-paper border border-transparent rounded-lg text-[16px] leading-[1.5] text-ink resize-none outline-none focus:border-accent"
+              className="flex-1 px-3 py-2 bg-cream border border-ink/15 rounded-full text-[13px] text-ink resize-none outline-none focus:border-ink"
               style={{ maxHeight: 96 }}
             />
             <button
               type="button"
               onClick={submitComment}
               disabled={(isLoggedIn && !comment.trim()) || pending}
-              className="w-11 h-11 bg-accent text-cream rounded-full flex items-center justify-center flex-shrink-0 disabled:opacity-30"
+              className="w-9 h-9 bg-ink text-cream rounded-full flex items-center justify-center flex-shrink-0 disabled:opacity-30"
               aria-label="送信"
             >
               <svg
@@ -476,7 +453,7 @@ export function ThreadClient({
           onClick={() => !editPending && setEditOpen(false)}
         >
           <div
-            className="bg-cream w-full lg:max-w-lg lg:rounded-xl rounded-t-2xl border border-ink/15 p-5"
+            className="bg-paper w-full lg:max-w-lg lg:rounded-2xl rounded-t-2xl border border-ink shadow-pop p-5"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between mb-3">
@@ -509,13 +486,13 @@ export function ThreadClient({
               className="field"
             />
             {editError && (
-              <p className="text-[13px] font-bold form-error mt-2">{editError}</p>
+              <p className="text-[11px] font-bold text-red-600 mt-2">{editError}</p>
             )}
             <div className="flex items-center justify-end gap-2 mt-4">
               <button
                 type="button"
                 onClick={() => !editPending && setEditOpen(false)}
-                className="px-4 py-2 text-[14px] font-bold text-ink-soft"
+                className="px-4 py-2 text-[12px] font-bold text-ink-soft"
               >
                 キャンセル
               </button>
@@ -539,18 +516,18 @@ export function ThreadClient({
           onClick={() => !deletePending && setConfirmDelete(false)}
         >
           <div
-            className="bg-cream border border-ink/15 rounded-xl p-5 max-w-sm w-full"
+            className="bg-paper border border-ink rounded-2xl shadow-pop p-5 max-w-sm w-full"
             onClick={(e) => e.stopPropagation()}
           >
             <p className="display font-bold text-[15px] text-ink">投稿を削除しますか?</p>
-            <p className="text-[14px] text-ink-soft mt-1.5 leading-relaxed">
+            <p className="text-[12px] text-ink-soft mt-1.5 leading-relaxed">
               削除すると元に戻せません。コメントも一緒に削除されます。
             </p>
             <div className="flex items-center justify-end gap-2 mt-4">
               <button
                 type="button"
                 onClick={() => !deletePending && setConfirmDelete(false)}
-                className="px-4 py-2 text-[14px] font-bold text-ink-soft"
+                className="px-4 py-2 text-[12px] font-bold text-ink-soft"
               >
                 キャンセル
               </button>
@@ -558,7 +535,7 @@ export function ThreadClient({
                 type="button"
                 onClick={submitDelete}
                 disabled={deletePending}
-                className="px-5 py-2 rounded-full text-[14px] font-bold bg-ink text-cream disabled:opacity-50"
+                className="px-5 py-2 rounded-full text-[12px] font-bold bg-red-600 text-cream border border-red-700 disabled:opacity-50"
               >
                 {deletePending ? "削除中…" : "削除する"}
               </button>
@@ -567,6 +544,12 @@ export function ThreadClient({
         </div>
       )}
 
+      {/* Delete confirmation toast */}
+      {deleteToast && (
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-ink text-cream text-[12px] font-bold px-4 py-2 rounded-full shadow-pop">
+          ✓ 投稿を削除しました
+        </div>
+      )}
     </>
   );
 }
@@ -575,41 +558,67 @@ export function ThreadClient({
 
 function AuthorLine({
   label,
+  handle,
+  verified,
   posted,
-  isOp = false,
-  isNew = false,
+  small = false,
   edited = false,
   showMenu = false,
   onMenuClick,
 }: {
   label: string;
+  handle: string;
+  verified: boolean;
   posted: string;
-  isOp?: boolean;
-  isNew?: boolean;
+  small?: boolean;
   edited?: boolean;
   showMenu?: boolean;
   onMenuClick?: () => void;
 }) {
+  const size = small ? "text-[11px]" : "text-[12px]";
   return (
-    <div className="flex items-start gap-3 text-[13px] text-ink-soft">
-      <p className="min-w-0">
-        {isNew && <span className="unread-dot" role="img" aria-label="新着" />}
-        <span className="font-bold text-ink">{isOp ? "投稿者" : label}</span>
-        {isOp && `・${label}`}
-        {`・${posted}`}
-        {edited && "・編集済み"}
-      </p>
+    <div className={`flex items-center gap-1 ${size} text-ink-soft`}>
+      <span className="font-bold text-ink truncate">{label}</span>
+      <span>·</span>
+      <span className="font-mono text-ink-faint">{handle}</span>
+      <span>·</span>
+      <span>{posted}</span>
+      {edited && (
+        <span className="text-ink-faint italic ml-0.5">(編集済み)</span>
+      )}
+      {verified && (
+        <svg
+          width={small ? 11 : 12}
+          height={small ? 11 : 12}
+          viewBox="0 0 24 24"
+          className="text-blue ml-0.5"
+          aria-label="認証済み"
+        >
+          <path
+            fill="currentColor"
+            d="M22 11.08V12a10 10 0 1 1-5.93-9.14"
+          />
+          <path
+            d="M22 4 12 14.01l-3-3"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      )}
       {showMenu && (
         <button
           type="button"
           onClick={onMenuClick}
-          className="ml-auto -my-2 -mr-2 p-2 text-ink-soft"
-          aria-label="この投稿のメニュー"
+          className="ml-auto text-ink-faint px-1 py-0.5"
+          aria-label="メニュー"
         >
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <circle cx="5" cy="12" r="1.6" />
-            <circle cx="12" cy="12" r="1.6" />
-            <circle cx="19" cy="12" r="1.6" />
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="5" cy="12" r="1.5" />
+            <circle cx="12" cy="12" r="1.5" />
+            <circle cx="19" cy="12" r="1.5" />
           </svg>
         </button>
       )}
@@ -617,9 +626,10 @@ function AuthorLine({
   );
 }
 
-function Reactions({
+function ReactionBar({
   up,
   down,
+  replies,
   voted,
   onUp,
   onDown,
@@ -627,37 +637,51 @@ function Reactions({
 }: {
   up: number;
   down: number;
+  replies: number;
   voted: VoteState;
   onUp: () => void;
   onDown: () => void;
   onReply: () => void;
 }) {
-  const cls = (on: boolean) =>
-    `py-2 ${on ? "text-accent font-bold" : "text-ink-soft"}`;
   return (
-    <div className="flex items-center gap-5 mt-1 text-[14px]">
+    <div className="flex items-center gap-4 mt-4 text-ink-soft text-[12px]">
       <button
         type="button"
         onClick={onUp}
-        aria-pressed={voted === "up"}
-        className={cls(voted === "up")}
+        className={`flex items-center gap-1 ${voted === "up" ? "text-blue font-bold" : ""}`}
+        aria-label="いいね"
       >
-        参考になった{up > 0 && ` ${up}`}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M7 11v9H4v-9zM7 11l4-7c.8 0 1.5.7 1.5 1.5V10h5.6c1 0 1.8.9 1.6 1.9l-1.4 7c-.2 1-1 1.6-2 1.6H7" />
+        </svg>
+        <span>{up}</span>
       </button>
       <button
         type="button"
         onClick={onDown}
-        aria-pressed={voted === "down"}
-        className={cls(voted === "down")}
+        className={`flex items-center gap-1 ${voted === "down" ? "text-red-500 font-bold" : ""}`}
+        aria-label="よくない"
       >
-        違うと思う{down > 0 && ` ${down}`}
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M17 13V4h3v9zM17 13l-4 7c-.8 0-1.5-.7-1.5-1.5V14H6c-1 0-1.8-.9-1.6-1.9l1.4-7c.2-1 1-1.6 2-1.6H17" />
+        </svg>
+        <span>{down > 0 ? down : ""}</span>
       </button>
       <button
         type="button"
         onClick={onReply}
-        className="py-2 ml-auto font-bold text-accent"
+        className="flex items-center gap-1"
+        aria-label="コメント"
       >
-        返信する
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" />
+        </svg>
+        <span>{replies}</span>
+      </button>
+      <button type="button" className="ml-auto" aria-label="保存">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+          <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+        </svg>
       </button>
     </div>
   );
@@ -665,16 +689,12 @@ function Reactions({
 
 function CommentRow({
   c,
-  isNew,
-  isOp,
   voted,
   onUp,
   onDown,
   onReply,
 }: {
   c: DisplayComment;
-  isNew: boolean;
-  isOp: boolean;
   voted: VoteState;
   onUp: () => void;
   onDown: () => void;
@@ -684,21 +704,46 @@ function CommentRow({
     <div>
       <AuthorLine
         label={c.authorLabel}
+        handle={c.authorHandle}
+        verified={c.authorVerified}
         posted={c.posted}
-        isOp={isOp}
-        isNew={isNew}
+        small
       />
-      <p className="text-[16px] leading-[1.8] text-ink whitespace-pre-line break-words mt-1">
+      <p className="text-[13px] text-ink leading-relaxed whitespace-pre-line mt-1">
         {c.body}
       </p>
-      <Reactions
-        up={c.ups + (voted === "up" ? 1 : 0)}
-        down={c.downs + (voted === "down" ? 1 : 0)}
-        voted={voted}
-        onUp={onUp}
-        onDown={onDown}
-        onReply={onReply}
-      />
+      <div className="flex items-center gap-3 mt-2 text-[11px] text-ink-soft">
+        <button
+          type="button"
+          onClick={onUp}
+          className={`flex items-center gap-1 ${voted === "up" ? "text-blue font-bold" : ""}`}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M7 11v9H4v-9zM7 11l4-7c.8 0 1.5.7 1.5 1.5V10h5.6c1 0 1.8.9 1.6 1.9l-1.4 7c-.2 1-1 1.6-2 1.6H7" />
+          </svg>
+          <span>{c.ups}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onDown}
+          className={`flex items-center gap-1 ${voted === "down" ? "text-red-500 font-bold" : ""}`}
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+            <path d="M17 13V4h3v9zM17 13l-4 7c-.8 0-1.5-.7-1.5-1.5V14H6c-1 0-1.8-.9-1.6-1.9l1.4-7c.2-1 1-1.6 2-1.6H17" />
+          </svg>
+          <span>{c.downs > 0 ? c.downs : ""}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onReply}
+          className="ml-auto font-bold text-ink-soft"
+        >
+          返信
+        </button>
+      </div>
     </div>
   );
 }
+
+// Suppress legacy "_" unused import warnings if any tooling tries to inspect.
+void LABELS;

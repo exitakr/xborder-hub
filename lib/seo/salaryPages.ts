@@ -23,21 +23,21 @@ export type SeoRole = {
 };
 
 export const SEO_COUNTRIES: SeoCountry[] = [
-  { slug: "singapore", db: "Singapore", ja: "シンガポール", en: "Singapore", flag: "" },
-  { slug: "usa", db: "United States", ja: "アメリカ", en: "United States", flag: "" },
-  { slug: "uk", db: "United Kingdom", ja: "イギリス", en: "United Kingdom", flag: "" },
-  { slug: "australia", db: "Australia", ja: "オーストラリア", en: "Australia", flag: "" },
-  { slug: "germany", db: "Germany", ja: "ドイツ", en: "Germany", flag: "" },
-  { slug: "canada", db: "Canada", ja: "カナダ", en: "Canada", flag: "" },
-  { slug: "hong-kong", db: "Hong Kong", ja: "香港", en: "Hong Kong", flag: "" },
-  { slug: "thailand", db: "Thailand", ja: "タイ", en: "Thailand", flag: "" },
-  { slug: "vietnam", db: "Vietnam", ja: "ベトナム", en: "Vietnam", flag: "" },
-  { slug: "malaysia", db: "Malaysia", ja: "マレーシア", en: "Malaysia", flag: "" },
-  { slug: "indonesia", db: "Indonesia", ja: "インドネシア", en: "Indonesia", flag: "" },
-  { slug: "taiwan", db: "Taiwan", ja: "台湾", en: "Taiwan", flag: "" },
-  { slug: "netherlands", db: "Netherlands", ja: "オランダ", en: "Netherlands", flag: "" },
-  { slug: "uae", db: "United Arab Emirates", ja: "UAE(ドバイ)", en: "UAE", flag: "" },
-  { slug: "philippines", db: "Philippines", ja: "フィリピン", en: "Philippines", flag: "" },
+  { slug: "singapore", db: "Singapore", ja: "シンガポール", en: "Singapore", flag: "🇸🇬" },
+  { slug: "usa", db: "United States", ja: "アメリカ", en: "United States", flag: "🇺🇸" },
+  { slug: "uk", db: "United Kingdom", ja: "イギリス", en: "United Kingdom", flag: "🇬🇧" },
+  { slug: "australia", db: "Australia", ja: "オーストラリア", en: "Australia", flag: "🇦🇺" },
+  { slug: "germany", db: "Germany", ja: "ドイツ", en: "Germany", flag: "🇩🇪" },
+  { slug: "canada", db: "Canada", ja: "カナダ", en: "Canada", flag: "🇨🇦" },
+  { slug: "hong-kong", db: "Hong Kong", ja: "香港", en: "Hong Kong", flag: "🇭🇰" },
+  { slug: "thailand", db: "Thailand", ja: "タイ", en: "Thailand", flag: "🇹🇭" },
+  { slug: "vietnam", db: "Vietnam", ja: "ベトナム", en: "Vietnam", flag: "🇻🇳" },
+  { slug: "malaysia", db: "Malaysia", ja: "マレーシア", en: "Malaysia", flag: "🇲🇾" },
+  { slug: "indonesia", db: "Indonesia", ja: "インドネシア", en: "Indonesia", flag: "🇮🇩" },
+  { slug: "taiwan", db: "Taiwan", ja: "台湾", en: "Taiwan", flag: "🇹🇼" },
+  { slug: "netherlands", db: "Netherlands", ja: "オランダ", en: "Netherlands", flag: "🇳🇱" },
+  { slug: "uae", db: "United Arab Emirates", ja: "UAE(ドバイ)", en: "UAE", flag: "🇦🇪" },
+  { slug: "philippines", db: "Philippines", ja: "フィリピン", en: "Philippines", flag: "🇵🇭" },
 ];
 
 export const SEO_ROLES: SeoRole[] = [

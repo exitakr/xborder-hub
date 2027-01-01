@@ -29,8 +29,8 @@ export async function GET(request: Request) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 64,
-          background: "linear-gradient(135deg, #1B1F1D 0%, #1A4D2E 100%)",
-          color: "#FFFFFF",
+          background: "linear-gradient(135deg, #0A1F3D 0%, #0055A4 100%)",
+          color: "#FAFAF7",
           fontFamily: "sans-serif",
         }}
       >
@@ -40,11 +40,11 @@ export async function GET(request: Request) {
               width: 44,
               height: 44,
               borderRadius: 12,
-              background: "#DCE4DE",
+              background: "#FFC93C",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#1B1F1D",
+              color: "#0A1F3D",
               fontSize: 26,
               fontWeight: 800,
             }}
@@ -61,7 +61,7 @@ export async function GET(request: Request) {
             <div style={{ fontSize: 34, color: "#9fb8d6", letterSpacing: 3 }}>
               MY COMPENSATION IS
             </div>
-            <div style={{ fontSize: 132, fontWeight: 800, lineHeight: 1, color: "#DCE4DE" }}>
+            <div style={{ fontSize: 132, fontWeight: 800, lineHeight: 1, color: "#FFC93C" }}>
               TOP {top}%
             </div>
             <div style={{ fontSize: 40, fontWeight: 700, marginTop: 8 }}>
@@ -76,13 +76,13 @@ export async function GET(request: Request) {
             <div style={{ fontSize: 84, fontWeight: 800, lineHeight: 1.05 }}>
               {flag} {countryEn}
             </div>
-            <div style={{ fontSize: 46, fontWeight: 700, color: "#DCE4DE" }}>
+            <div style={{ fontSize: 46, fontWeight: 700, color: "#4ECDC4" }}>
               {roleEn}
             </div>
           </div>
         )}
 
-        <div style={{ fontSize: 24, color: "#DCE4DE", fontWeight: 700 }}>
+        <div style={{ fontSize: 24, color: "#4ECDC4", fontWeight: 700 }}>
           Real salary data from Japanese professionals abroad · xbordercareer.com
         </div>
       </div>

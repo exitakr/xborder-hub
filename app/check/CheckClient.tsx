@@ -141,14 +141,14 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
   if (done) {
     const goal = findCountryByDb(answers.gc || "");
     const shareUrl = `${BASE}/check`;
-    const shareText = `海外転職 準備度チェックの結果は ${score}/100(${band.label})でした。あなたの準備度も1分でわかります #XBorderHub`;
+    const shareText = `海外転職 準備度チェックの結果は ${score}/100(${band.label})でした。あなたの準備度も1分でわかります👇 #XBorderHub`;
     return (
       <>
         <AppTopBar />
         <main className="container-app py-6 lg:py-10 pb-24 lg:pb-10">
           <div className="max-w-lg mx-auto space-y-5">
-            <div className="bg-ink text-cream rounded-xl p-6 text-center">
-              <p className="text-[13px] text-cream/70 font-bold">
+            <div className="bg-ink text-cream rounded-3xl p-6 text-center shadow-pop">
+              <p className="text-[11px] uppercase tracking-[0.24em] text-cream/70 font-bold">
                 海外転職 準備度
               </p>
               <p className="display font-bold text-[56px] leading-none text-mustard mt-2">
@@ -161,18 +161,18 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             </div>
 
             {/* Reflected to profile */}
-            <div className="bg-paper border border-ink/10 rounded-xl p-4">
-              <p className="text-[14px] font-bold text-ink mb-2">
+            <div className="bg-paper border border-ink/10 rounded-2xl p-4">
+              <p className="text-[12px] font-bold text-ink mb-2">
                 ✓ 回答をプロフィールに反映しました
               </p>
-              <ul className="text-[14px] text-ink-soft space-y-1 leading-relaxed">
+              <ul className="text-[12px] text-ink-soft space-y-1 leading-relaxed">
                 {answers.cc && <li>・現在地: {labelOfField("cc", answers.cc)}</li>}
                 {answers.ci && <li>・業界: {labelOfField("ci", answers.ci)}</li>}
                 {answers.cr && <li>・職種: {labelOfField("cr", answers.cr)}</li>}
                 {answers.gc && <li>・目標の国: {labelOfField("gc", answers.gc)}</li>}
               </ul>
               {levelInfo && (
-                <p className="text-[14px] font-bold text-ink mt-2">
+                <p className="text-[12px] font-bold text-ink mt-2">
                   プロフィール Lv.{levelInfo.after}
                   {levelInfo.after > levelInfo.before && (
                     <span className="text-jade-deep"> ↑ レベルアップ!</span>
@@ -180,22 +180,22 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 </p>
               )}
               {!isLoggedIn && (
-                <p className="text-[13px] text-ink-faint mt-2 leading-relaxed">
+                <p className="text-[11px] text-ink-faint mt-2 leading-relaxed">
                   登録すると結果が保存され、検索であなたが表示されるようになります。
                 </p>
               )}
             </div>
 
             {/* Gaps / advice */}
-            <div className="bg-cream border border-ink/10 rounded-xl p-4">
-              <p className="text-[14px] font-bold text-ink mb-1.5">
+            <div className="bg-cream border border-ink/10 rounded-2xl p-4">
+              <p className="text-[12px] font-bold text-ink mb-1.5">
                 次に強化すると効果的なポイント
               </p>
               <div className="flex gap-2 flex-wrap">
                 {gaps.map((d) => (
                   <span
                     key={d}
-                    className="text-[13px] font-bold text-ink bg-paper border border-ink/15 rounded-full px-3 py-1"
+                    className="text-[11px] font-bold text-ink bg-paper border border-ink/15 rounded-full px-3 py-1"
                   >
                     {DIM_LABEL[d]}
                   </span>
@@ -205,8 +205,8 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
 
             {/* Social proof + CTA */}
             {goal && (
-              <div className="bg-blue-soft/20 border border-blue/20 rounded-xl p-4">
-                <p className="text-[15px] text-ink leading-relaxed">
+              <div className="bg-blue-soft/20 border border-blue/20 rounded-2xl p-4">
+                <p className="text-[13px] text-ink leading-relaxed">
                   {goal.flag} <b>{goal.ja}</b> には実データ
                   <b> {targetN ?? "—"} 件</b>
                   と、実際に働く日本人メンバーがいます。年収・ビザ・生活を直接聞けます。
@@ -214,13 +214,13 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <div className="flex gap-2 mt-3 flex-wrap">
                   <Link
                     href={`/salaries/${goal.slug}`}
-                    className="bg-ink text-cream font-bold text-[14px] px-4 py-2 rounded-full"
+                    className="bg-ink text-cream font-bold text-[12px] px-4 py-2 rounded-full"
                   >
                     {goal.ja}の年収を見る →
                   </Link>
                   <Link
                     href="/search"
-                    className="bg-cream border border-ink/15 text-ink font-bold text-[14px] px-4 py-2 rounded-full"
+                    className="bg-cream border border-ink/15 text-ink font-bold text-[12px] px-4 py-2 rounded-full"
                   >
                     メンバーを探す →
                   </Link>
@@ -231,20 +231,20 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
             {!isLoggedIn && (
               <Link
                 href={`/login?next=${encodeURIComponent("/home")}`}
-                className="block text-center bg-ink text-cream font-bold text-[16px] py-3 rounded-full"
+                className="block text-center bg-ink text-cream font-bold text-[14px] py-3 rounded-full"
               >
                 無料登録して結果を保存 →
               </Link>
             )}
 
             <div className="text-center">
-              <p className="text-[13px] text-ink-soft font-bold mb-2">
+              <p className="text-[11px] text-ink-soft font-bold mb-2">
                 友だちの準備度も測ってみよう
               </p>
               <div className="flex justify-center">
                 <ShareButtons url={shareUrl} text={shareText} source="check_result" />
               </div>
-              <p className="text-[12px] text-ink-faint mt-2">
+              <p className="text-[10px] text-ink-faint mt-2">
                 <a
                   href={`/og/check?score=${score}`}
                   target="_blank"
@@ -269,10 +269,13 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
       <main className="container-app py-6 lg:py-10 pb-24 lg:pb-10">
         <div className="max-w-lg mx-auto space-y-5">
           <header className="text-center">
+            <p className="text-[10px] uppercase tracking-[0.24em] text-ink-soft font-bold">
+              🧭 diagnostic
+            </p>
             <h1 className="display font-bold text-[24px] sm:text-[28px] leading-tight text-ink mt-1">
               海外転職 準備度チェック
             </h1>
-            <p className="text-[14px] text-ink-soft mt-1">
+            <p className="text-[12px] text-ink-soft mt-1">
               1分・{total}問。回答はあなたのプロフィールに反映されます。
             </p>
           </header>
@@ -286,15 +289,15 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           </div>
 
           {!onLast && current && (
-            <div className="pt-2">
-              <p className="text-[12px] font-bold text-ink-faint mb-1">
+            <div className="bg-paper border border-ink/10 rounded-2xl p-5 shadow-pop-sm">
+              <p className="text-[10px] font-bold text-ink-faint mb-1">
                 {step + 1} / {total}
               </p>
               <h2 className="display font-bold text-[17px] text-ink leading-snug">
                 {current.q.title}
               </h2>
               {current.q.hint && (
-                <p className="text-[13px] text-ink-faint mt-1">{current.q.hint}</p>
+                <p className="text-[11px] text-ink-faint mt-1">{current.q.hint}</p>
               )}
               <div className="flex gap-2 flex-wrap mt-4">
                 {current.q.choices.map((c) => {
@@ -304,10 +307,10 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                       key={c.v}
                       type="button"
                       onClick={() => pick(current.q.id, c.v)}
-                      className={`text-[14px] font-bold px-3.5 py-2 rounded-full border transition-colors ${
+                      className={`text-[12px] font-bold px-3.5 py-2 rounded-full border transition-colors ${
                         active
-                          ? "bg-ink text-cream border-ink/15"
-                          : "bg-cream text-ink border-ink/15 hover:border-ink/40"
+                          ? "bg-ink text-cream border-ink"
+                          : "bg-cream text-ink border-ink/15 hover:border-ink"
                       }`}
                     >
                       {c.label}
@@ -319,7 +322,7 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
                 <button
                   type="button"
                   onClick={() => setStep((s) => Math.max(0, s - 1))}
-                  className="text-[13px] text-ink-soft font-bold mt-4 underline"
+                  className="text-[11px] text-ink-soft font-bold mt-4 underline"
                 >
                   ← 戻る
                 </button>
@@ -328,12 +331,12 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           )}
 
           {onLast && (
-            <div className="pt-2 space-y-4">
+            <div className="bg-paper border border-ink/10 rounded-2xl p-5 shadow-pop-sm space-y-4">
               <div>
                 <h2 className="display font-bold text-[17px] text-ink">
                   今の会社名(任意)
                 </h2>
-                <p className="text-[13px] text-ink-faint mt-1">
+                <p className="text-[11px] text-ink-faint mt-1">
                   入力すると経歴に追加され、検索であなたのキャリアが表示されます。
                   非公開設定にすれば他者には見えません。
                 </p>
@@ -348,14 +351,14 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
               <button
                 type="button"
                 onClick={finish}
-                className="w-full bg-ink text-cream font-bold text-[16px] py-3 rounded-full"
+                className="w-full bg-ink text-cream font-bold text-[14px] py-3 rounded-full"
               >
                 結果を見る →
               </button>
               <button
                 type="button"
                 onClick={() => setStep((s) => Math.max(0, s - 1))}
-                className="block mx-auto text-[13px] text-ink-soft font-bold underline"
+                className="block mx-auto text-[11px] text-ink-soft font-bold underline"
               >
                 ← 戻る
               </button>
@@ -363,7 +366,7 @@ export function CheckClient({ isLoggedIn }: { isLoggedIn: boolean }) {
           )}
 
           {!answeredCurrent && !onLast && (
-            <p className="text-center text-[13px] text-ink-faint">
+            <p className="text-center text-[11px] text-ink-faint">
               選択すると次の質問に進みます
             </p>
           )}

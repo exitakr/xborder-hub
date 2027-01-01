@@ -21,7 +21,7 @@ function partnerNameFromParam(raw: string | null): {
 const DEMO_SEED: { from: "me" | "other"; text: string }[] = [
   {
     from: "other",
-    text: "こんにちは!Coffee Chatのご申請ありがとうございます ",
+    text: "こんにちは!Coffee Chatのご申請ありがとうございます ☕",
   },
   {
     from: "other",
@@ -223,7 +223,7 @@ export function ChatClient({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b border-ink/15">
+      <header className="sticky top-0 z-40 bg-cream/95 backdrop-blur-md border-b-[1.5px] border-ink">
         <div className="container-app py-2.5 flex items-center justify-between gap-3">
           <Link
             href={isDemo ? "/mypage" : "/chat"}
@@ -246,10 +246,10 @@ export function ChatClient({
               {avatarInitials}
             </div>
             <div className="min-w-0">
-              <div className="display font-bold text-[16px] tracking-tight text-ink truncate">
+              <div className="display font-bold text-[14px] tracking-tight text-ink truncate">
                 {displayName}
               </div>
-              <div className="text-[12px] text-ink-soft truncate">
+              <div className="text-[10px] text-ink-soft truncate">
                 Coffee Chat
               </div>
             </div>
@@ -266,7 +266,8 @@ export function ChatClient({
           <div className="chat-area" ref={areaRef}>
             {rendered.length === 0 && (
               <div className="text-center py-10">
-                <p className="text-[14px] text-ink-soft">
+                <p className="text-2xl mb-2">👋</p>
+                <p className="text-[12px] text-ink-soft">
                   最初のメッセージを送って、Coffee Chat の日程を決めましょう。
                 </p>
               </div>
@@ -282,7 +283,7 @@ export function ChatClient({
                 </div>
               ) : (
                 <div key={r.key} className="chat-row other">
-                  <div className="w-7 h-7 rounded-full bg-jade text-ink font-bold flex items-center justify-center text-[12px] border border-ink/15 flex-shrink-0">
+                  <div className="w-7 h-7 rounded-full bg-jade text-ink font-bold flex items-center justify-center text-[10px] border border-ink/15 flex-shrink-0">
                     {avatarInitials}
                   </div>
                   <div className="chat-bubble chat-other">{r.body}</div>
@@ -293,7 +294,7 @@ export function ChatClient({
 
           {/* Input */}
           {error && (
-            <p className="text-[13px] font-bold form-error px-4 pt-2">
+            <p className="text-[11px] font-bold text-red-600 px-4 pt-2">
               {error}
             </p>
           )}

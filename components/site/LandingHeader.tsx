@@ -11,18 +11,21 @@ export function LandingHeader() {
             <div className="display font-bold text-[15px] leading-none tracking-tight text-ink">
               X Border Hub
             </div>
+            <div className="text-[9px] uppercase tracking-[0.22em] text-ink-faint mt-0.5">
+              Global Career Path
+            </div>
           </div>
         </Link>
         <div className="flex items-center gap-2">
           <Link
             href="/login"
-            className="text-[14px] font-bold text-ink-soft px-3 py-2"
+            className="text-[12px] font-bold text-ink-soft px-3 py-2"
           >
             ログイン
           </Link>
           <Link
             href="/login"
-            className="bg-ink text-cream text-[14px] font-bold px-3.5 py-2 rounded-full"
+            className="bg-ink text-cream text-[12px] font-bold px-3.5 py-2 rounded-full shadow-pop-sm"
           >
             始める
           </Link>

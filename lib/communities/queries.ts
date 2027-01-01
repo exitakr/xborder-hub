@@ -8,6 +8,7 @@ export type ActiveCommunity = {
   id: string;
   kind: "country" | "industry" | "role";
   label: string;
+  members_count: number;
 };
 
 /**
@@ -20,9 +21,9 @@ export async function fetchActiveCommunities(): Promise<ActiveCommunity[]> {
     const supabase = await createClient();
     const { data, error } = await supabase
       .from("communities")
-      .select("id, kind, label")
+      .select("id, kind, label, members_count")
       .eq("active", true)
-      .order("created_at", { ascending: true })
+      .order("members_count", { ascending: false })
       .limit(30);
     if (error) {
       if (!SCHEMA_MISSING.test(error.message)) {

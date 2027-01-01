@@ -39,7 +39,7 @@ export function AppHeader({ backHref, title, subtitle, trailing }: Props) {
             {title}
           </div>
           {subtitle && (
-            <div className="text-[12px] text-ink-faint mt-0.5">
+            <div className="text-[9px] uppercase tracking-[0.22em] text-ink-faint mt-0.5">
               {subtitle}
             </div>
           )}

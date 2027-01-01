@@ -15,7 +15,7 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#1A4D2E",
+          background: "#0055A4",
           borderRadius: 96,
           position: "relative",
         }}
@@ -26,7 +26,7 @@ export default function Icon() {
             width: 300,
             height: 64,
             borderRadius: 32,
-            background: "#FFFFFF",
+            background: "#FAFAF7",
             transform: "rotate(45deg)",
           }}
         />
@@ -36,7 +36,7 @@ export default function Icon() {
             width: 300,
             height: 64,
             borderRadius: 32,
-            background: "#FFFFFF",
+            background: "#FAFAF7",
             transform: "rotate(-45deg)",
           }}
         />

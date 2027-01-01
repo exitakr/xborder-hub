@@ -63,7 +63,7 @@ export function ShareButtons({
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => onShare("x")}
-        className="inline-flex items-center gap-1.5 bg-ink text-cream font-bold text-[14px] px-3.5 py-2 rounded-full hover:bg-blue-deep transition-colors"
+        className="inline-flex items-center gap-1.5 bg-ink text-cream font-bold text-[12px] px-3.5 py-2 rounded-full hover:bg-blue-deep transition-colors"
       >
         𝕏 でシェア
       </a>
@@ -72,16 +72,16 @@ export function ShareButtons({
         target="_blank"
         rel="noopener noreferrer"
         onClick={() => onShare("linkedin")}
-        className="inline-flex items-center gap-1.5 bg-[#0A66C2] text-white font-bold text-[14px] px-3.5 py-2 rounded-full hover:opacity-90 transition-opacity"
+        className="inline-flex items-center gap-1.5 bg-[#0A66C2] text-white font-bold text-[12px] px-3.5 py-2 rounded-full hover:opacity-90 transition-opacity"
       >
         in LinkedIn
       </a>
       <button
         type="button"
         onClick={nativeShare}
-        className="inline-flex items-center gap-1.5 bg-cream border border-ink/15 text-ink font-bold text-[14px] px-3.5 py-2 rounded-full hover:border-ink/40 transition-colors"
+        className="inline-flex items-center gap-1.5 bg-cream border border-ink/15 text-ink font-bold text-[12px] px-3.5 py-2 rounded-full hover:border-ink transition-colors"
       >
-        {copied ? "✓ コピーしました" : "リンクをコピー"}
+        {copied ? "✓ コピーしました" : "🔗 リンクをコピー"}
       </button>
     </div>
   );

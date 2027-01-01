@@ -15,7 +15,7 @@ export default function OpengraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#FFFFFF",
+          background: "#FAFAF7",
           padding: 72,
           fontFamily: "sans-serif",
         }}
@@ -27,7 +27,7 @@ export default function OpengraphImage() {
               width: 64,
               height: 64,
               borderRadius: 18,
-              background: "#1A4D2E",
+              background: "#0055A4",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -40,7 +40,7 @@ export default function OpengraphImage() {
                 width: 36,
                 height: 8,
                 borderRadius: 4,
-                background: "#FFFFFF",
+                background: "#FAFAF7",
                 transform: "rotate(45deg)",
               }}
             />
@@ -50,7 +50,7 @@ export default function OpengraphImage() {
                 width: 36,
                 height: 8,
                 borderRadius: 4,
-                background: "#FFFFFF",
+                background: "#FAFAF7",
                 transform: "rotate(-45deg)",
               }}
             />
@@ -59,7 +59,7 @@ export default function OpengraphImage() {
             style={{
               fontSize: 36,
               fontWeight: 800,
-              color: "#1B1F1D",
+              color: "#0A1F3D",
               letterSpacing: -1,
             }}
           >
@@ -79,7 +79,7 @@ export default function OpengraphImage() {
             style={{
               fontSize: 64,
               fontWeight: 800,
-              color: "#1B1F1D",
+              color: "#0A1F3D",
               lineHeight: 1.2,
               letterSpacing: -2,
             }}
@@ -97,7 +97,7 @@ export default function OpengraphImage() {
               style={{
                 fontSize: 64,
                 fontWeight: 800,
-                color: "#1A4D2E",
+                color: "#0055A4",
                 lineHeight: 1.2,
                 letterSpacing: -2,
               }}
@@ -108,7 +108,7 @@ export default function OpengraphImage() {
               style={{
                 fontSize: 64,
                 fontWeight: 800,
-                color: "#1B1F1D",
+                color: "#0A1F3D",
                 lineHeight: 1.2,
                 letterSpacing: -2,
               }}
@@ -131,7 +131,7 @@ export default function OpengraphImage() {
               width: 180,
               height: 10,
               borderRadius: 999,
-              background: "#1A4D2E",
+              background: "#0055A4",
             }}
           />
           <div

@@ -4,13 +4,15 @@
  * replaced by Supabase queries in Phase 4.
  */
 
+export type Sort = "new" | "popular";
+
 export const COUNTRIES = [
-  { v: "sg", label: "Singapore" },
-  { v: "jp", label: "Japan" },
-  { v: "hk", label: "Hong Kong" },
-  { v: "vn", label: "Vietnam" },
-  { v: "th", label: "Thailand" },
-  { v: "us", label: "United States" },
+  { v: "sg", label: "🇸🇬 Singapore" },
+  { v: "jp", label: "🇯🇵 Japan" },
+  { v: "hk", label: "🇭🇰 Hong Kong" },
+  { v: "vn", label: "🇻🇳 Vietnam" },
+  { v: "th", label: "🇹🇭 Thailand" },
+  { v: "us", label: "🇺🇸 United States" },
 ] as const;
 
 export const INDUSTRIES = [
@@ -30,13 +32,18 @@ export const ROLES = [
 ] as const;
 
 export const CATEGORIES = [
-  { v: "career", label: "キャリア" },
-  { v: "life", label: "生活" },
-  { v: "visa", label: "ビザ" },
-  { v: "salary", label: "給与" },
-  { v: "family", label: "家族" },
-  { v: "other", label: "その他" },
+  { v: "career", label: "💼 キャリア" },
+  { v: "life", label: "🏠 生活" },
+  { v: "visa", label: "🛂 ビザ" },
+  { v: "salary", label: "💰 給与" },
+  { v: "family", label: "👨‍👩‍👧 家族" },
+  { v: "other", label: "💬 その他" },
 ] as const;
+
+export const SORTS: { id: Sort; label: string }[] = [
+  { id: "new", label: "新着" },
+  { id: "popular", label: "人気" },
+];
 
 export type Thread = {
   /** UUID from Supabase, or string-encoded sample id ("1"/"2"/…) */
@@ -46,8 +53,6 @@ export type Thread = {
   text: string;
   location: string;
   posted: string;
-  /** ISO 時刻。見本には無い(未読判定の対象外) */
-  createdAt?: string;
   country: string;
   industry: string;
   role: string;

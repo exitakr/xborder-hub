@@ -63,9 +63,11 @@ export function ConsultApply({
       {/* Sticky CTA */}
       <div className="fixed bottom-20 lg:bottom-8 left-0 right-0 z-30 px-5 pointer-events-none">
         <div className="container-app pointer-events-auto">
-          <div className="max-w-2xl mx-auto bg-ink text-cream rounded-xl p-3 flex items-center justify-between gap-3">
+          <div className="max-w-2xl mx-auto bg-ink text-cream rounded-2xl p-3 flex items-center justify-between gap-3 shadow-pop-blue">
             <div>
-              <p className="text-[13px] mb-1 opacity-75">Coffee Chat</p>
+              <p className="text-[10px] uppercase tracking-wider text-mustard font-bold">
+                ☕ Coffee Chat
+              </p>
               <p className="display font-bold text-[15px] text-cream">
                 話を聞く · 無料
               </p>
@@ -73,7 +75,7 @@ export function ConsultApply({
             <button
               type="button"
               onClick={() => setOpen(true)}
-              className="px-5 py-2.5 bg-mustard text-ink rounded-full font-bold text-[15px]"
+              className="px-5 py-2.5 bg-mustard text-ink rounded-full font-bold text-[13px]"
             >
               話を聞く →
             </button>
@@ -91,7 +93,7 @@ export function ConsultApply({
           <div className="w-10 h-1 bg-ink/20 rounded-full mx-auto mb-4" />
           <div className="flex items-center justify-between mb-4">
             <div>
-              <p className="text-[12px] text-ink-faint font-bold">
+              <p className="text-[10px] uppercase tracking-[0.22em] text-ink-faint font-bold">
                 Coffee Chat申請
               </p>
               <h3 className="display font-bold text-[20px] text-ink mt-1">
@@ -101,7 +103,7 @@ export function ConsultApply({
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="w-8 h-8 rounded-full bg-paper border border-ink/15 flex items-center justify-center text-ink"
+              className="w-8 h-8 rounded-full bg-paper border border-ink flex items-center justify-center text-ink"
               aria-label="閉じる"
             >
               <svg
@@ -117,13 +119,13 @@ export function ConsultApply({
             </button>
           </div>
 
-          <div className="bg-paper border border-ink/15 rounded-xl p-3 mb-4 flex items-center gap-3">
+          <div className="bg-paper border border-ink/15 rounded-2xl p-3 mb-4 flex items-center gap-3">
             <div className="w-12 h-12 rounded-full bg-blue text-cream font-bold flex items-center justify-center text-sm border border-ink/20 flex-shrink-0">
               {initialsText}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="font-bold text-[16px] text-ink">{name}</p>
-              <p className="text-[13px] text-ink-soft">
+              <p className="font-bold text-[14px] text-ink">{name}</p>
+              <p className="text-[11px] text-ink-soft">
                 15〜20分の対話 · 無料
               </p>
             </div>
@@ -143,7 +145,7 @@ export function ConsultApply({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
               />
-              <p className="text-[12px] text-ink-faint mt-1 text-right">
+              <p className="text-[10px] text-ink-faint mt-1 text-right">
                 {message.length} / 500
               </p>
             </div>
@@ -163,12 +165,12 @@ export function ConsultApply({
             </div>
 
             {error && (
-              <p className="text-[13px] font-bold form-error">{error}</p>
+              <p className="text-[11px] font-bold text-red-600">{error}</p>
             )}
 
-            <div className="bg-paper border border-ink/15 rounded-xl p-3">
-              <p className="text-[13px] font-bold text-ink mb-1">申請の流れ</p>
-              <ol className="text-[13px] text-ink-soft space-y-0.5 pl-4 list-decimal">
+            <div className="bg-paper border border-ink rounded-xl p-3">
+              <p className="text-[11px] font-bold text-ink mb-1">📌 申請の流れ</p>
+              <ol className="text-[11px] text-ink-soft space-y-0.5 pl-4 list-decimal">
                 <li>{name}が内容を確認</li>
                 <li>承認されたらトークルームが開きます</li>
                 <li>日時を決めて実施</li>
@@ -199,7 +201,7 @@ export function ConsultApply({
 
       {/* Toast */}
       <div
-        className="fixed bottom-32 lg:bottom-20 left-1/2 -translate-x-1/2 z-50 bg-jade-deep text-cream rounded-full px-5 py-3 border border-ink/15 font-bold text-[15px] pointer-events-none transition-opacity duration-300"
+        className="fixed bottom-32 lg:bottom-20 left-1/2 -translate-x-1/2 z-50 bg-jade-deep text-cream rounded-full px-5 py-3 shadow-pop-lg border border-ink font-bold text-[13px] pointer-events-none transition-opacity duration-300"
         style={{ opacity: toastVisible ? 1 : 0 }}
       >
         ✓ 申請を送りました

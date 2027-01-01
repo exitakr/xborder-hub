@@ -297,6 +297,18 @@ export const KIND_LABEL: Record<NotificationKind, string> = {
   new_salary: "新着年収",
 };
 
+export const KIND_ICON: Record<NotificationKind, string> = {
+  thread_post: "💬",
+  thread_reply: "↩️",
+  reaction: "👍",
+  system: "🔔",
+  dm: "✉️",
+  chat_approved: "☕",
+  chat_request: "📩",
+  new_job: "💼",
+  new_salary: "💴",
+};
+
 export function timeAgo(iso: string): string {
   const ms = Date.now() - new Date(iso).getTime();
   const min = Math.floor(ms / 60000);

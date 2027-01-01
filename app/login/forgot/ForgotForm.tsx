@@ -30,27 +30,37 @@ export function ForgotForm({ initialError }: { initialError?: string } = {}) {
           <div className="display font-bold text-[15px] leading-none tracking-tight text-ink">
             X Border Hub
           </div>
+          <div className="text-[9px] uppercase tracking-[0.22em] text-ink-faint mt-0.5">
+            Global Career Path
+          </div>
         </div>
       </Link>
 
-      <div className="auth-card">
+      <div className="auth-card flex-1">
         <div className="mb-6">
-          <h1 className="font-bold text-[22px] text-ink">
-            パスワードを再設定
+          <p className="text-[10px] uppercase tracking-[0.24em] text-blue font-bold mb-2">
+            FORGOT PASSWORD
+          </p>
+          <h1 className="display font-bold text-[26px] lg:text-[32px] leading-tight text-ink">
+            パスワードを
+            <br />
+            <span className="serif-it text-[30px] lg:text-[36px] u-blue">
+              再設定する
+            </span>
           </h1>
-          <p className="text-[15px] text-ink-soft mt-3 leading-relaxed">
+          <p className="text-[13px] text-ink-soft mt-3 leading-relaxed">
             登録時のメールアドレスを入力してください。再設定用のリンクをメールで送ります。
           </p>
         </div>
 
         {state.ok && state.message && (
-          <div className="mb-4 bg-jade/20 border border-jade/40 rounded-xl p-3 text-[14px] text-ink leading-relaxed">
+          <div className="mb-4 bg-jade/20 border border-jade/40 rounded-xl p-3 text-[12px] text-ink leading-relaxed">
             ✓ {state.message}
           </div>
         )}
         {error && (
-          <div className="mb-4 bg-paper border border-ink/15 rounded-xl p-3 text-[14px] text-ink leading-relaxed">
-            {error}
+          <div className="mb-4 bg-paper border border-ink/15 rounded-xl p-3 text-[12px] text-ink leading-relaxed">
+            ⚠ {error}
           </div>
         )}
 
@@ -81,7 +91,7 @@ export function ForgotForm({ initialError }: { initialError?: string } = {}) {
           </button>
         </form>
 
-        <p className="text-[14px] text-ink-soft mt-5 text-center">
+        <p className="text-[12px] text-ink-soft mt-5 text-center">
           <Link
             href="/login"
             className="text-blue font-bold underline underline-offset-2"
@@ -91,10 +101,10 @@ export function ForgotForm({ initialError }: { initialError?: string } = {}) {
         </p>
 
         <details className="mt-6 bg-paper border border-ink/10 rounded-xl p-3">
-          <summary className="text-[13px] font-bold text-ink cursor-pointer">
+          <summary className="text-[11px] font-bold text-ink cursor-pointer">
             メールが届かないとき
           </summary>
-          <ul className="text-[13px] text-ink-soft mt-2 space-y-1 list-disc pl-4 leading-relaxed">
+          <ul className="text-[11px] text-ink-soft mt-2 space-y-1 list-disc pl-4 leading-relaxed">
             <li>迷惑メール / プロモーション / ゴミ箱フォルダを確認</li>
             <li>数分待ってから再送(連続送信は rate limit に当たります)</li>
             <li>
@@ -104,6 +114,9 @@ export function ForgotForm({ initialError }: { initialError?: string } = {}) {
         </details>
       </div>
 
+      <p className="serif-it text-[14px] text-ink-faint mt-10 text-center">
+        crossing borders, one career at a time.
+      </p>
     </main>
   );
 }

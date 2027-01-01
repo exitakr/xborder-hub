@@ -21,10 +21,10 @@ export function LevelBadge({
 }) {
   if (!level || level < 1) return null;
   const padding = size === "sm" ? "px-1.5 py-0.5" : "px-2 py-0.5";
-  const font = size === "sm" ? "text-[12px]" : "text-[12px]";
+  const font = size === "sm" ? "text-[9px]" : "text-[10px]";
   return (
     <span
-      className={`inline-flex items-center gap-0.5 rounded-full border border-blue/40 bg-blue-soft text-blue-deep font-bold ${padding} ${font} ${className}`}
+      className={`inline-flex items-center gap-0.5 rounded-full border border-blue/40 bg-blue-soft text-blue-deep font-bold uppercase tracking-[0.06em] ${padding} ${font} ${className}`}
       title={
         withTooltip
           ? "経歴の多様性で上がるレベル(国・業界・企業・職種)"

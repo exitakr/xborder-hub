@@ -28,8 +28,8 @@ export async function GET(request: Request) {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: 64,
-          background: "linear-gradient(135deg, #1B1F1D 0%, #1A4D2E 100%)",
-          color: "#FFFFFF",
+          background: "linear-gradient(135deg, #0A1F3D 0%, #0055A4 100%)",
+          color: "#FAFAF7",
           fontFamily: "sans-serif",
         }}
       >
@@ -39,11 +39,11 @@ export async function GET(request: Request) {
               width: 44,
               height: 44,
               borderRadius: 12,
-              background: "#DCE4DE",
+              background: "#FFC93C",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
-              color: "#1B1F1D",
+              color: "#0A1F3D",
               fontSize: 26,
               fontWeight: 800,
             }}
@@ -67,7 +67,7 @@ export async function GET(request: Request) {
           </div>
         </div>
 
-        <div style={{ fontSize: 24, color: "#DCE4DE", fontWeight: 700 }}>
+        <div style={{ fontSize: 24, color: "#4ECDC4", fontWeight: 700 }}>
           xbordercareer.com
         </div>
       </div>

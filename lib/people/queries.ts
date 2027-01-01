@@ -6,11 +6,11 @@ import type { Person } from "@/app/search/data";
 const SCHEMA_MISSING = /relation .* does not exist/i;
 
 const HEX_PALETTE: { bg: string; fg: string }[] = [
-  { bg: "#1A4D2E", fg: "#FFFFFF" }, // blue
-  { bg: "#DCE4DE", fg: "#1B1F1D" }, // jade
-  { bg: "#DCE4DE", fg: "#1B1F1D" }, // mustard
-  { bg: "#5F6361", fg: "#FFFFFF" }, // plum
-  { bg: "#1B1F1D", fg: "#FFFFFF" }, // ink
+  { bg: "#0055A4", fg: "#FFF6E8" }, // blue
+  { bg: "#4ECDC4", fg: "#0A1F3D" }, // jade
+  { bg: "#FFC93C", fg: "#0A1F3D" }, // mustard
+  { bg: "#6B4F8E", fg: "#FFF6E8" }, // plum
+  { bg: "#0A1F3D", fg: "#FFF6E8" }, // ink
 ];
 
 function chipFor(id: string) {
@@ -102,7 +102,7 @@ export async function fetchMemberPeople(
           role: row.role ?? "—",
           companies: row.companies ?? "—",
           bio: row.bio?.trim() || "プロフィール準備中",
-          badge: ccOk ? "相談可" : "受付停止",
+          badge: ccOk ? "⚡ 相談可" : "🔒 受付停止",
           level: row.level ?? undefined,
         };
       });

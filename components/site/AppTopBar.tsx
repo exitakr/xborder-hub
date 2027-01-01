@@ -8,7 +8,7 @@ import { initials, useProfile } from "@/lib/profile/store";
 import { ProfileSync } from "@/lib/profile/ProfileSync";
 import { careerLevel } from "@/lib/profile/level";
 
-type Tab = "search" | "threads" | "salaries";
+type Tab = "home" | "search" | "threads" | "salaries";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -53,7 +53,7 @@ export function AppTopBar({ active }: { active?: Tab }) {
       if (outcome === "accepted") setInstallEvent(null);
       return;
     }
-    if (installed) return; // default link to /threads
+    if (installed) return; // default link to /home
     // iOS doesn't expose beforeinstallprompt — show a hint.
     if (typeof window !== "undefined") {
       const ua = window.navigator.userAgent;
@@ -67,11 +67,11 @@ export function AppTopBar({ active }: { active?: Tab }) {
   }
 
   return (
-    <header className="sticky top-0 z-40 bg-cream border-b border-ink/15">
+    <header className="sticky top-0 z-40 bg-cream/90 backdrop-blur-md border-b border-ink/10">
       <ProfileSync />
       <div className="container-app py-2.5 flex items-center justify-between gap-2">
         <Link
-          href="/threads"
+          href="/home"
           onClick={handleLogoClick}
           className="flex items-center gap-2 flex-shrink-0"
           title={
@@ -83,38 +83,47 @@ export function AppTopBar({ active }: { active?: Tab }) {
           }
         >
           <LogoMark />
-          <span className="font-bold text-[17px] leading-none text-ink">
-            X Border Hub
-          </span>
+          <div className="hidden sm:block">
+            <div className="display font-bold text-[14px] leading-none tracking-tight text-ink">
+              X Border Hub
+            </div>
+            <div className="text-[9px] uppercase tracking-[0.22em] text-ink-faint mt-0.5">
+              Global Career Path
+            </div>
+          </div>
         </Link>
 
         <nav className="flex items-center gap-0.5 sm:gap-1">
-          {NAV.map((n) => (
-            <Link
-              key={n.id}
-              href={n.href}
-              aria-current={active === n.id ? "page" : undefined}
-              className={`hidden lg:inline-block px-3 py-2 text-[15px] ${
-                active === n.id
-                  ? "text-accent font-bold"
-                  : "text-ink-soft hover:text-ink"
-              }`}
-            >
-              {n.label}
-            </Link>
-          ))}
           <Link
-            href="/thread/new"
-            className="hidden lg:block ml-2 px-4 py-2 rounded-full bg-accent text-cream text-[15px] font-bold hover:bg-accent-deep"
+            href="/home"
+            className={`${navClass(active === "home")} hidden lg:inline-block`}
           >
-            投稿する
+            ホーム
+          </Link>
+          <Link
+            href="/search"
+            className={`${navClass(active === "search")} hidden lg:inline-block`}
+          >
+            キャリア検索
+          </Link>
+          <Link
+            href="/threads"
+            className={`${navClass(active === "threads")} hidden lg:inline-block`}
+          >
+            スレッド
+          </Link>
+          <Link
+            href="/salaries"
+            className={`${navClass(active === "salaries")} hidden lg:inline-block`}
+          >
+            年収データ
           </Link>
           <AdminNavLink />
           {/* Mobile gets the bell in BottomNavMobile — avoid the duplicate. */}
           <Link
             href="/notifications"
             aria-label="通知"
-            className="relative ml-1 w-9 h-9 rounded-full border border-ink/15 bg-cream hidden lg:flex items-center justify-center text-ink hover:border-ink/40 transition-colors flex-shrink-0"
+            className="relative ml-1 w-9 h-9 rounded-full border border-ink/15 bg-cream hidden lg:flex items-center justify-center text-ink hover:border-ink transition-colors flex-shrink-0"
             title="通知"
           >
             <svg
@@ -131,13 +140,21 @@ export function AppTopBar({ active }: { active?: Tab }) {
           </Link>
           <Link
             href="/mypage"
-            className="ml-1 relative w-10 h-10 rounded-full bg-accent-soft flex items-center justify-center text-[13px] font-bold text-ink flex-shrink-0"
+            className="ml-1 relative w-10 h-10 rounded-full bg-mustard border border-ink/20 flex items-center justify-center text-[11px] font-bold shadow-pop-sm text-ink flex-shrink-0"
             aria-label="マイページ"
             title={
               level > 0 ? `${profile.name} · Lv.${level}` : profile.name
             }
           >
             {monogram}
+            {level > 0 && (
+              <span
+                aria-hidden
+                className="absolute -bottom-1 -right-1 min-w-[18px] h-[14px] px-1 rounded-full bg-ink text-cream text-[8px] font-bold flex items-center justify-center border border-cream tabular-nums leading-none"
+              >
+                {level}
+              </span>
+            )}
           </Link>
         </nav>
       </div>
@@ -145,8 +162,11 @@ export function AppTopBar({ active }: { active?: Tab }) {
   );
 }
 
-const NAV: { id: Tab; href: string; label: string }[] = [
-  { id: "threads", href: "/threads", label: "スレッド" },
-  { id: "search", href: "/search", label: "探す" },
-  { id: "salaries", href: "/salaries", label: "年収" },
-];
+function navClass(active: boolean) {
+  return [
+    "px-2 sm:px-3 py-1.5 rounded-lg",
+    "text-[11px] sm:text-[12px] font-bold whitespace-nowrap",
+    "transition-colors",
+    active ? "text-blue bg-blue-soft/40" : "text-ink-soft hover:text-ink",
+  ].join(" ");
+}

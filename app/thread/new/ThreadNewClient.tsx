@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { track } from "@/lib/analytics/track";
-import { toast } from "@/components/ui/Toast";
 import { createThreadAction } from "./actions";
 
 type Country = "" | "sg" | "jp" | "hk" | "vn" | "th" | "us" | "other";
@@ -20,40 +19,40 @@ type Category =
   | "other";
 
 const COUNTRIES: { v: Country; label: string }[] = [
-  { v: "sg", label: "Singapore" },
-  { v: "jp", label: "Japan" },
-  { v: "hk", label: "Hong Kong" },
-  { v: "vn", label: "Vietnam" },
-  { v: "th", label: "Thailand" },
-  { v: "us", label: "United States" },
-  { v: "other", label: "その他" },
+  { v: "sg", label: "🇸🇬 Singapore" },
+  { v: "jp", label: "🇯🇵 Japan" },
+  { v: "hk", label: "🇭🇰 Hong Kong" },
+  { v: "vn", label: "🇻🇳 Vietnam" },
+  { v: "th", label: "🇹🇭 Thailand" },
+  { v: "us", label: "🇺🇸 United States" },
+  { v: "other", label: "🌏 その他" },
 ];
 
 const INDUSTRIES: { v: Industry; label: string }[] = [
-  { v: "tech", label: "Tech" },
-  { v: "finance", label: "Finance" },
-  { v: "startup", label: "Startup" },
-  { v: "consumer", label: "Consumer" },
-  { v: "manufacturing", label: "Manufacturing" },
-  { v: "other", label: "その他" },
+  { v: "tech", label: "💻 Tech" },
+  { v: "finance", label: "🏦 Finance" },
+  { v: "startup", label: "🚀 Startup" },
+  { v: "consumer", label: "🛍 Consumer" },
+  { v: "manufacturing", label: "🏭 Manufacturing" },
+  { v: "other", label: "🏢 その他" },
 ];
 
 const ROLES: { v: Role; label: string }[] = [
-  { v: "pm", label: "PM" },
-  { v: "eng", label: "Engineer" },
-  { v: "bd", label: "BD / Sales" },
-  { v: "marketing", label: "Marketing" },
-  { v: "design", label: "Design" },
-  { v: "other", label: "その他" },
+  { v: "pm", label: "📐 PM" },
+  { v: "eng", label: "⚙️ Engineer" },
+  { v: "bd", label: "💼 BD / Sales" },
+  { v: "marketing", label: "📣 Marketing" },
+  { v: "design", label: "🎨 Design" },
+  { v: "other", label: "👤 その他" },
 ];
 
 const CATEGORIES: { v: Category; label: string }[] = [
-  { v: "career", label: "キャリア" },
-  { v: "life", label: "生活" },
-  { v: "visa", label: "ビザ" },
-  { v: "salary", label: "給与" },
-  { v: "family", label: "家族" },
-  { v: "other", label: "その他" },
+  { v: "career", label: "💼 キャリア" },
+  { v: "life", label: "🏠 生活" },
+  { v: "visa", label: "🛂 ビザ" },
+  { v: "salary", label: "💰 給与" },
+  { v: "family", label: "👨‍👩‍👧 家族" },
+  { v: "other", label: "💬 その他" },
 ];
 
 export function ThreadNewClient({
@@ -111,7 +110,6 @@ export function ThreadNewClient({
       });
       if (res.ok) {
         track("thread_post", { category, country: country || null });
-        toast("投稿しました");
         router.push(`/thread?id=${res.id}`);
       } else {
         setError(res.error);
@@ -121,7 +119,7 @@ export function ThreadNewClient({
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-cream border-b border-ink/15">
+      <header className="sticky top-0 z-40 bg-cream border-b-[1.5px] border-ink">
         <div className="container-app py-2.5 flex items-center justify-between gap-3">
           <Link
             href="/threads"
@@ -140,10 +138,10 @@ export function ThreadNewClient({
             </svg>
           </Link>
           <div className="text-center flex-1 min-w-0">
-            <div className="display font-bold text-[16px] tracking-tight text-ink">
+            <div className="display font-bold text-[14px] tracking-tight text-ink">
               新しいスレッド
             </div>
-            <div className="text-[12px] text-ink-faint mt-0.5">
+            <div className="text-[9px] uppercase tracking-[0.22em] text-ink-faint mt-0.5">
               STEP {step} / 3
             </div>
           </div>
@@ -151,7 +149,7 @@ export function ThreadNewClient({
             type="button"
             onClick={submit}
             disabled={!valid || pending}
-            className={`px-4 py-2 rounded-full font-bold text-[14px] flex-shrink-0 transition-all ${
+            className={`px-4 py-2 rounded-full font-bold text-[12px] flex-shrink-0 transition-all ${
               valid && !pending ? "bg-blue text-cream" : "bg-ink/20 text-ink/40"
             }`}
           >
@@ -165,8 +163,8 @@ export function ThreadNewClient({
           {/* Tagging: country / industry / role / category */}
           <section className="mb-6 space-y-4">
             <div>
-              <p className="text-[12px] text-ink-faint font-bold mb-2">
-                国 <span className="font-normal">(任意)</span>
+              <p className="text-[10px] uppercase tracking-[0.24em] text-ink-faint font-bold mb-2">
+                🌏 国 <span className="font-normal">(任意)</span>
               </p>
               <ChipRow
                 options={COUNTRIES}
@@ -176,8 +174,8 @@ export function ThreadNewClient({
             </div>
 
             <div>
-              <p className="text-[12px] text-ink-faint font-bold mb-2">
-                業界 <span className="font-normal">(任意)</span>
+              <p className="text-[10px] uppercase tracking-[0.24em] text-ink-faint font-bold mb-2">
+                🏢 業界 <span className="font-normal">(任意)</span>
               </p>
               <ChipRow
                 options={INDUSTRIES}
@@ -187,8 +185,8 @@ export function ThreadNewClient({
             </div>
 
             <div>
-              <p className="text-[12px] text-ink-faint font-bold mb-2">
-                職種 <span className="font-normal">(任意)</span>
+              <p className="text-[10px] uppercase tracking-[0.24em] text-ink-faint font-bold mb-2">
+                👤 職種 <span className="font-normal">(任意)</span>
               </p>
               <ChipRow
                 options={ROLES}
@@ -198,8 +196,8 @@ export function ThreadNewClient({
             </div>
 
             <div>
-              <p className="text-[12px] text-ink-faint font-bold mb-2">
-                カテゴリ <span className="text-blue">*</span>
+              <p className="text-[10px] uppercase tracking-[0.24em] text-ink-faint font-bold mb-2">
+                💡 カテゴリ <span className="text-blue">*</span>
               </p>
               <ChipRow
                 options={CATEGORIES}
@@ -213,7 +211,7 @@ export function ThreadNewClient({
 
           {/* Title */}
           <section className="mb-6">
-            <p className="text-[12px] text-ink-faint font-bold mb-2">
+            <p className="text-[10px] uppercase tracking-[0.24em] text-ink-faint font-bold mb-2">
               タイトル <span className="text-blue">*</span>
             </p>
             <textarea
@@ -227,10 +225,10 @@ export function ThreadNewClient({
               style={{ fontSize: 22 }}
             />
             <div className="flex items-center justify-between mt-1">
-              <p className="text-[12px] text-ink-faint">
+              <p className="text-[10px] text-ink-faint">
                 具体的に書くと回答が集まりやすい
               </p>
-              <p className="text-[12px] text-ink-faint">{title.length} / 80</p>
+              <p className="text-[10px] text-ink-faint">{title.length} / 80</p>
             </div>
           </section>
 
@@ -238,7 +236,7 @@ export function ThreadNewClient({
 
           {/* Body */}
           <section className="mb-6 flex-1">
-            <p className="text-[12px] text-ink-faint font-bold mb-2">
+            <p className="text-[10px] uppercase tracking-[0.24em] text-ink-faint font-bold mb-2">
               内容 <span className="text-blue">*</span>
             </p>
             <textarea
@@ -249,14 +247,14 @@ export function ThreadNewClient({
               maxLength={2000}
             />
             <div className="flex items-center justify-end mt-2">
-              <p className="text-[12px] text-ink-faint">{body.length} / 2000</p>
+              <p className="text-[10px] text-ink-faint">{body.length} / 2000</p>
             </div>
           </section>
 
           <section className="mt-6">
-            <div className="bg-paper border border-ink/15 rounded-xl p-4">
-              <p className="text-[14px] font-bold text-ink mb-2">投稿のヒント</p>
-              <ul className="text-[13px] text-ink-soft space-y-1 pl-4 list-disc leading-relaxed">
+            <div className="bg-paper border border-ink rounded-2xl p-4">
+              <p className="text-[12px] font-bold text-ink mb-2">📌 投稿のヒント</p>
+              <ul className="text-[11px] text-ink-soft space-y-1 pl-4 list-disc leading-relaxed">
                 <li>個人情報・会社の機密は書かないでください</li>
                 <li>国・業界・職種を指定すると、同じ条件で探している人に見つけてもらいやすくなります</li>
                 <li>誹謗中傷・差別的な内容は禁止です</li>
@@ -267,16 +265,16 @@ export function ThreadNewClient({
         </div>
       </main>
 
-      <div className="fixed bottom-0 left-0 right-0 z-40 bg-cream border-t border-ink/15">
+      <div className="fixed bottom-0 left-0 right-0 z-40 bg-cream border-t-[1.5px] border-ink">
         {error && (
           <div className="container-app pt-2">
-            <p className="text-[13px] font-bold form-error">{error}</p>
+            <p className="text-[11px] font-bold text-red-600">{error}</p>
           </div>
         )}
         <div className="container-app py-3 flex items-center justify-between gap-3">
           <Link
             href="/threads"
-            className="px-4 py-2.5 text-[14px] font-bold text-ink-soft"
+            className="px-4 py-2.5 text-[12px] font-bold text-ink-soft"
           >
             キャンセル
           </Link>
@@ -322,7 +320,7 @@ function ChipRow<T extends string>({
             key={o.v}
             type="button"
             onClick={() => onChange(active ? ("" as T) : o.v)}
-            className={`px-2.5 py-1 border border-ink/15 rounded-full text-[13px] font-bold transition-colors ${
+            className={`px-2.5 py-1 border border-ink rounded-full text-[11px] font-bold transition-colors ${
               active ? "bg-ink text-cream" : "bg-cream text-ink"
             }`}
           >
